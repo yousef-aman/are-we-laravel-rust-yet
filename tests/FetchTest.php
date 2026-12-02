@@ -1,0 +1,66 @@
+<?php
+
+use App\Crates;
+use App\Http;
+use App\Packagist;
+
+function apiFixture(string $name): array
+{
+    return json_decode(file_get_contents(__DIR__."/fixtures/{$name}.json"), true);
+}
+
+it('packagist parse keeps name downloads repository', function () {
+    $packages = Packagist::parse(apiFixture('packagist'));
+
+    expect($packages)->toHaveCount(100)
+        ->and($packages[0]['name'])->toBe('laravel/framework')
+        ->and($packages[0]['downloads'])->toBeGreaterThan(0)
+        ->and($packages[0]['repository'])->toBe('https://github.com/laravel/framework');
+});
+
+it('crates parse reads the newest version and publisher', function () {
+    $publishers = Crates::parseDependents(apiFixture('dependents-page1'));
+    $crates = array_column(Crates::parseCrates(apiFixture('crates-batch')), null, 'name');
+
+    expect($publishers['spatie-laravel-permission'])->toBe('freekmurze')
+        ->and($crates['spatie-laravel-permission']['version'])->toBe('0.1.1')
+        ->and($crates['spatie-laravel-permission']['repository'])->toBe('https://github.com/spatie/laravel-permission-rust')
+        ->and($crates['filament-rust']['version'])->toBe('0.1.0-alpha.1')
+        ->and($crates['filament-rust']['repository'])->toBe('');
+});
+
+it('crates pages through all dependents', function () {
+    $http = new class extends Http
+    {
+        public array $requests = [];
+
+        public function json(string $url): array
+        {
+            $this->requests[] = $url;
+            parse_str(parse_url($url, PHP_URL_QUERY), $query);
+
+            if (str_contains($url, 'reverse_dependencies')) {
+                $page = (int) $query['page'];
+                $names = range($page === 1 ? 1 : 101, $page === 1 ? 100 : 150);
+
+                return [
+                    'meta' => ['total' => 150],
+                    'dependencies' => array_map(fn ($n) => ['version_id' => $n], $names),
+                    'versions' => array_map(fn ($n) => ['id' => $n, 'crate' => "crate-{$n}", 'published_by' => null], $names),
+                ];
+            }
+
+            return ['crates' => array_map(fn ($name) => [
+                'name' => $name, 'default_version' => '0.1.0', 'created_at' => '2026-12-01T00:00:00Z',
+                'description' => '', 'repository' => null, 'downloads' => 0,
+            ], $query['ids'])];
+        }
+    };
+
+    $crates = Crates::dependents($http);
+    $pages = array_filter($http->requests, fn ($url) => str_contains($url, 'reverse_dependencies'));
+
+    expect($crates)->toHaveCount(150)
+        ->and(array_unique(array_column($crates, 'name')))->toHaveCount(150)
+        ->and($pages)->toHaveCount(2);
+});
