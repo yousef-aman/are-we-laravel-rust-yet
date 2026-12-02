@@ -64,3 +64,27 @@ it('crates pages through all dependents', function () {
         ->and(array_unique(array_column($crates, 'name')))->toHaveCount(150)
         ->and($pages)->toHaveCount(2);
 });
+
+it('packagist top sorts by downloads', function () {
+    $http = new class extends Http
+    {
+        public function json(string $url): array
+        {
+            return ['results' => [
+                ['name' => 'a/small', 'downloads' => 10],
+                ['name' => 'b/big', 'downloads' => 500],
+                ['name' => 'c/middle', 'downloads' => 90],
+            ]];
+        }
+    };
+
+    expect(array_column(Packagist::top($http, 2), 'name'))->toBe(['b/big', 'c/middle']);
+});
+
+it('packagist reads a single package', function () {
+    $package = Packagist::parsePackage(apiFixture('package-livewire'));
+
+    expect($package['name'])->toBe('livewire/livewire')
+        ->and($package['repository'])->toBe('https://github.com/livewire/livewire')
+        ->and($package['downloads'])->toBe(131843293);
+});

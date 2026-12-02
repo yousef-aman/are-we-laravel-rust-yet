@@ -102,3 +102,28 @@ it('excluded packages are dropped', function () {
         ->and($rows[0]['package']['name'])->toBe('laravel/horizon')
         ->and($rows[0]['status'])->toBe('not-yet');
 });
+
+it('guesses php package names from crates', function () {
+    $names = (new Matcher)->candidates([
+        crate('spatie-laravel-backup', 'https://github.com/spatie/laravel-backup-rust'),
+        crate('laravel-ffmpeg', 'https://github.com/protonemedia/laravel-rust-ffmpeg'),
+        crate('laravel-money', 'https://github.com/RanaMoizHaider/laravel-money'),
+        crate('filament-rust'),
+    ]);
+
+    expect($names)->toContain('spatie/laravel-backup')
+        ->toContain('protonemedia/laravel-ffmpeg')
+        ->not->toContain('laravel/money')
+        ->not->toContain('filament/rust');
+});
+
+it('mapping passes similar crates through', function () {
+    $rows = (new Matcher)->match(
+        [package('laravel/telescope')],
+        [crate('laravel-rust-studio', 'https://github.com/n7olkachev/laravel-rust-studio')],
+        ['exclude' => [], 'packages' => ['laravel/telescope' => ['similar' => ['laravel-rust-studio']]]],
+    );
+
+    expect($rows[0]['status'])->toBe('not-yet')
+        ->and($rows[0]['similar'][0]['name'])->toBe('laravel-rust-studio');
+});

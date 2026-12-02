@@ -20,6 +20,33 @@ final class Matcher
         return $rows;
     }
 
+    public function candidates(array $crates): array
+    {
+        $names = [];
+
+        foreach ($crates as $crate) {
+            if (! preg_match('~github\.com/([^/]+)/([^/#?]+)~i', $crate['repository'], $m)) {
+                continue;
+            }
+
+            $owner = strtolower($m[1]);
+            $repo = strtolower(preg_replace('~\.git$~', '', $m[2]));
+            [$vendor, $rest] = array_pad(explode('-', $crate['name'], 2), 2, '');
+
+            if ($vendor === $owner && $rest !== '') {
+                $names[] = "{$owner}/{$rest}";
+            }
+
+            $phpRepo = preg_replace(['~^laravel-rust-~', '~-rust$~'], ['laravel-', ''], $repo);
+
+            if ($phpRepo !== $repo) {
+                $names[] = "{$owner}/{$phpRepo}";
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
+
     private function row(array $package, array $crates, array $byName, ?array $mapping): array
     {
         $crate = $mapping === null
@@ -38,6 +65,7 @@ final class Matcher
             'crate' => $crate,
             'docs' => $mapping['docs'] ?? null,
             'note' => $mapping['note'] ?? null,
+            'similar' => array_values(array_filter(array_map(fn (string $name) => $byName[$name] ?? null, $mapping['similar'] ?? []))),
         ];
     }
 

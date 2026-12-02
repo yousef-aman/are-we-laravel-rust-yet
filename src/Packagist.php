@@ -9,13 +9,37 @@ final class Packagist
         $packages = [];
         $url = 'https://packagist.org/search.json?tags=laravel&per_page=100';
 
-        while ($url && count($packages) < $limit) {
+        // the tag search is not ordered by downloads and stops at 300 results, so read it all and sort
+        for ($page = 1; $url && $page <= 10; $page++) {
             $json = $http->json($url);
             $packages = [...$packages, ...self::parse($json)];
             $url = $json['next'] ?? null;
         }
 
+        usort($packages, fn (array $a, array $b) => $b['downloads'] <=> $a['downloads']);
+
         return array_slice($packages, 0, $limit);
+    }
+
+    public static function package(Http $http, string $name): ?array
+    {
+        try {
+            return self::parsePackage($http->json("https://packagist.org/packages/{$name}.json"));
+        } catch (\RuntimeException) {
+            return null;
+        }
+    }
+
+    public static function parsePackage(array $json): array
+    {
+        $package = $json['package'];
+
+        return [
+            'name' => $package['name'],
+            'description' => $package['description'] ?? '',
+            'downloads' => $package['downloads']['total'] ?? 0,
+            'repository' => $package['repository'] ?? '',
+        ];
     }
 
     public static function parse(array $json): array

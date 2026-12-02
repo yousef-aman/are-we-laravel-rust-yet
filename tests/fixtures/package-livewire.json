@@ -1,0 +1,12 @@
+{
+ "package": {
+  "name": "livewire/livewire",
+  "description": "A front-end framework for Laravel.",
+  "repository": "https://github.com/livewire/livewire",
+  "downloads": {
+   "total": 131843293,
+   "monthly": 12723619,
+   "daily": 599978
+  }
+ }
+}
