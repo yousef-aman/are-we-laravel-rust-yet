@@ -20,7 +20,7 @@ It rebuilds every 6 hours.
 
 ## Fixing a row
 
-Matches are automatic when the crate is named `vendor-package`, or when the crate or module lives in a repo from the same GitHub owner with the same name (`-rust`, `-go`, `laravel-rust-` and `laravel-go-` are ignored). Everything else is in [mappings.json](mappings.json), with one section per language:
+Matches are automatic when the crate is named `vendor-package`, or when the crate or module lives in a repo from the same GitHub owner with the same name (`-rust`, `-go`, `laravel-rust-`, `laravel-go-` and `go-` are ignored). Everything else is in [mappings.json](mappings.json), with one section per language:
 
 ```json
 "rust": {

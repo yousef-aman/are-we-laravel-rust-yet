@@ -214,3 +214,13 @@ it('guesses php package names from go modules', function () {
     expect($names)->toContain('jeffersongoncalves/laravel-shopify')
         ->toContain('tighten/ziggy');
 });
+
+it('strips stacked prefixes like go-laravel', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('acme/laravel-thing', 'https://github.com/acme/laravel-thing')],
+        [crate('github.com/acme/go-laravel-thing', 'https://github.com/acme/go-laravel-thing')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('ported');
+});

@@ -318,6 +318,12 @@
         },
         "filament/filament": {
             "note": "No Go version announced."
+        },
+        "barryvdh/laravel-debugbar": {
+            "port": "github.com/barryvdh/go-laravel-debugbar"
+        },
+        "fruitcake/laravel-debugbar": {
+            "port": "github.com/barryvdh/go-laravel-debugbar"
         }
     }
 }

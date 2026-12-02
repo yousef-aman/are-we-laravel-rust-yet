@@ -124,7 +124,7 @@ final class Matcher
             return null;
         }
 
-        $stem = preg_replace(['~\.git$~', '~^laravel-(rust|go)-~', '~^(laravel|go)-~', '~(-(rust|go|laravel|php))+$~'], '', strtolower($m[2]));
+        $stem = preg_replace(['~\.git$~', '~^laravel-(rust|go)-~', '~^((laravel|go)-)+~', '~(-(rust|go|laravel|php))+$~'], '', strtolower($m[2]));
 
         return [strtolower($m[1]), $stem];
     }
