@@ -13,19 +13,42 @@ final class Page
         'not-yet' => 'Not yet',
     ];
 
-    public function render(array $rows, array $crates, DateTimeImmutable $updated): string
+    public const LANGUAGES = [
+        'rust' => [
+            'label' => 'Rust',
+            'docs' => 'https://laravel.com/rust/docs/',
+            'dependency' => 'laravel-rust',
+            'dependency_url' => 'https://crates.io/crates/laravel-rust',
+            'found' => 'crates depend on',
+            'latest' => 'Latest crates',
+            'latest_text' => 'Everything on crates.io that depends on laravel-rust, newest first.',
+        ],
+        'go' => [
+            'label' => 'Go',
+            'docs' => 'https://laravel.com/go/docs/',
+            'dependency' => 'go.laravel.com',
+            'dependency_url' => 'https://pkg.go.dev/go.laravel.com',
+            'found' => 'Go modules on GitHub require',
+            'latest' => 'Latest Go modules',
+            'latest_text' => 'Go modules on GitHub whose go.mod requires go.laravel.com, newest first.',
+        ],
+    ];
+
+    public function render(array $rows, array $sources, DateTimeImmutable $updated): string
     {
-        // packages pulled in only because a crate exists would skew the headline, so count the listed ones
-        $listed = array_filter($rows, fn (array $row) => $row['package']['listed'] ?? true);
+        // packages pulled in only because a port exists would skew the headline, so count the listed ones
+        $top = array_slice(array_filter($rows, fn (array $row) => $row['package']['listed'] ?? true), 0, 100);
+        $covered = $counts = [];
 
-        $covered = count(array_filter(
-            array_slice($listed, 0, 100),
-            fn (array $row) => in_array($row['status'], ['ported', 'built-in'], true),
-        ));
-
-        $counts = array_count_values(array_column($rows, 'status'));
-
-        usort($crates, fn (array $a, array $b) => $b['created_at'] <=> $a['created_at']);
+        foreach (array_keys(self::LANGUAGES) as $language) {
+            $covered[$language] = count(array_filter(
+                $top,
+                fn (array $row) => in_array($row[$language]['status'], ['ported', 'built-in'], true),
+            ));
+            $counts[$language] = array_count_values(array_column(array_column($rows, $language), 'status'));
+            $sources[$language] ??= [];
+            usort($sources[$language], fn (array $a, array $b) => $b['created_at'] <=> $a['created_at']);
+        }
 
         $e = fn (?string $text) => htmlspecialchars((string) $text, ENT_QUOTES);
 
@@ -33,6 +56,16 @@ final class Page
         require dirname(__DIR__).'/templates/index.php';
 
         return ob_get_clean();
+    }
+
+    public static function link(string $language, array $item): string
+    {
+        return $language === 'rust' ? 'https://crates.io/crates/'.$item['name'] : $item['repository'];
+    }
+
+    public static function name(array $item): string
+    {
+        return preg_replace('~^github\.com/~', '', $item['name']);
     }
 
     public static function short(int $downloads): string

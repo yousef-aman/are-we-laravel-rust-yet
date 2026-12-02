@@ -2,15 +2,25 @@
 
 use App\Page;
 
-function row(string $name, string $status, ?array $crate = null, ?string $docs = null): array
+function cell(string $status, ?array $item = null, ?string $docs = null): array
+{
+    return ['status' => $status, 'item' => $item, 'docs' => $docs, 'note' => null, 'similar' => []];
+}
+
+function row(string $name, string $status, ?array $crate = null, ?string $docs = null, ?array $go = null): array
 {
     return [
         'package' => ['name' => $name, 'description' => '', 'downloads' => 1000, 'repository' => ''],
-        'status' => $status,
-        'crate' => $crate,
-        'docs' => $docs,
-        'note' => null,
-        'similar' => [],
+        'rust' => cell($status, $crate, $docs),
+        'go' => $go ?? cell('not-yet'),
+    ];
+}
+
+function pageModule(string $name, string $repository, string $description = ''): array
+{
+    return [
+        'name' => $name, 'version' => '', 'created_at' => '2026-12-02T20:00:00Z', 'description' => $description,
+        'repository' => $repository, 'publisher' => 'someone', 'downloads' => 0,
     ];
 }
 
@@ -27,7 +37,7 @@ $updated = new DateTimeImmutable('2026-12-02 04:00:00', new DateTimeZone('UTC'))
 it('page escapes crate text', function () use ($updated) {
     $evil = pageCrate('evil-crate', '2026-12-01T00:00:00Z', '<script>alert(1)</script>');
 
-    $html = (new Page)->render([row('a/b', 'ported', $evil)], [$evil], $updated);
+    $html = (new Page)->render([row('a/b', 'ported', $evil)], ['rust' => [$evil], 'go' => []], $updated);
 
     expect($html)->not->toContain('<script>alert(1)</script>')
         ->toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
@@ -40,7 +50,7 @@ it('page shows the counts', function () use ($updated) {
         row('laravel/horizon', 'not-yet'),
     ];
 
-    $html = (new Page)->render($rows, [], $updated);
+    $html = (new Page)->render($rows, ['rust' => [], 'go' => []], $updated);
 
     expect($html)->toContain('2 of the top 100')
         ->toContain('https://laravel.com/rust/docs/social-login');
@@ -49,7 +59,7 @@ it('page shows the counts', function () use ($updated) {
 it('page lists latest crates newest first', function () use ($updated) {
     $crates = [pageCrate('older-crate', '2026-12-01T10:00:00Z'), pageCrate('newer-crate', '2026-12-02T01:00:00Z')];
 
-    $html = (new Page)->render([row('a/b', 'not-yet')], $crates, $updated);
+    $html = (new Page)->render([row('a/b', 'not-yet')], ['rust' => $crates, 'go' => []], $updated);
 
     expect(strpos($html, 'newer-crate'))->toBeLessThan(strpos($html, 'older-crate'));
 });
@@ -72,7 +82,69 @@ it('headline counts only listed packages', function () use ($updated) {
     $extra['package']['listed'] = false;
     $listed = row('laravel/socialite', 'built-in', null, 'social-login');
 
-    $html = (new Page)->render([$extra, $listed], [], $updated);
+    $html = (new Page)->render([$extra, $listed], ['rust' => [], 'go' => []], $updated);
 
     expect($html)->toContain('1 of the top 100');
+});
+
+it('page shows a headline per language', function () use ($updated) {
+    $rows = [
+        row('spatie/laravel-permission', 'ported', pageCrate('spatie-laravel-permission', '2026-12-01T00:00:00Z')),
+        row('laravel/socialite', 'built-in', null, 'social-login', cell('built-in', null, 'social-login')),
+        row('laravel/horizon', 'not-yet'),
+    ];
+
+    $html = (new Page)->render($rows, ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('2 of the top 100')
+        ->toContain('1 of the top 100')
+        ->toContain('https://laravel.com/rust/docs/social-login')
+        ->toContain('https://laravel.com/go/docs/social-login')
+        ->toContain('Are we Laravel Rust yet?');
+});
+
+it('go view starts hidden', function () use ($updated) {
+    $html = (new Page)->render([row('a/b', 'not-yet')], ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toMatch('~<[^>]*data-lang="go"[^>]*hidden~')
+        ->not->toMatch('~<[^>]*data-lang="rust"[^>]*hidden~');
+});
+
+it('rows carry both statuses', function () use ($updated) {
+    $html = (new Page)->render([row('a/b', 'ported', pageCrate('a-b', '2026-12-01T00:00:00Z'))], ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('data-rust="ported" data-go="not-yet"');
+});
+
+it('page links go modules to their repository', function () use ($updated) {
+    $module = pageModule('github.com/tighten/ziggy-go', 'https://github.com/tighten/ziggy-go');
+
+    $html = (new Page)->render([row('tightenco/ziggy', 'not-yet', null, null, cell('ported', $module))], ['rust' => [], 'go' => [$module]], $updated);
+
+    expect($html)->toContain('href="https://github.com/tighten/ziggy-go"')
+        ->not->toContain('crates.io/crates/github.com');
+});
+
+it('page escapes go module text', function () use ($updated) {
+    $module = pageModule('github.com/evil/mod', 'https://github.com/evil/mod', '<img src=x onerror=alert(1)>');
+
+    $html = (new Page)->render([row('a/b', 'not-yet')], ['rust' => [], 'go' => [$module]], $updated);
+
+    expect($html)->not->toContain('<img src=x onerror=alert(1)>')
+        ->toContain('&lt;img src=x onerror=alert(1)&gt;');
+});
+
+it('build accepts old data without modules', function () {
+    $dir = sys_get_temp_dir().'/awlry-'.uniqid();
+    $from = "{$dir}-data.json";
+    $packages = array_map(fn ($i) => ['name' => "acme/p{$i}", 'description' => '', 'downloads' => $i, 'repository' => ''], range(1, 60));
+    $crates = array_map(fn ($i) => pageCrate("crate-{$i}", '2026-12-01T00:00:00Z'), range(1, 12));
+    file_put_contents($from, json_encode(['packages' => $packages, 'crates' => $crates]));
+
+    exec(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/build.php')." --from={$from} --out={$dir} 2>&1", $output, $code);
+    unlink($from);
+
+    expect($code)->toBe(1)
+        ->and(implode("\n", $output))->toContain('Not enough data')->toContain('0 modules')
+        ->and(is_dir($dir))->toBeFalse();
 });

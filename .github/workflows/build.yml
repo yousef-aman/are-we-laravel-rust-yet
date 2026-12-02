@@ -29,6 +29,8 @@ jobs:
           php-version: "8.4"
       - run: composer install --no-dev --no-interaction --prefer-dist
       - run: php build.php
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

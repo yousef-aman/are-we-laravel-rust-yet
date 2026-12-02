@@ -3,6 +3,7 @@
         "livewire/livewire",
         "filament/filament"
     ],
+    "go-modules": [],
     "exclude": [
         "api-platform/core",
         "barryvdh/laravel-ide-helper",

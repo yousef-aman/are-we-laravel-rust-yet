@@ -1,14 +1,14 @@
 <?php use App\Page; ?>
 <!doctype html>
-<html lang="en">
+<html lang="en" data-language="rust">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Are we Laravel Rust yet?</title>
-    <meta name="description" content="<?= $covered ?> of the top 100 Laravel packages have a Laravel Rust version or are built in.">
-    <meta property="og:title" content="Are we Laravel Rust yet?">
-    <meta property="og:description" content="<?= $covered ?> of the top 100 Laravel packages have a Laravel Rust version or are built in.">
-    <meta property="og:image" content="https://yousef-aman.github.io/are-we-laravel-rust-yet/og.png">
+    <meta name="description" content="<?= $covered['rust'] ?> of the top 100 Laravel packages work with Laravel Rust, <?= $covered['go'] ?> with Laravel Go.">
+    <meta property="og:title" content="Are we Laravel Rust or Go yet?">
+    <meta property="og:description" content="<?= $covered['rust'] ?> of the top 100 Laravel packages work with Laravel Rust, <?= $covered['go'] ?> with Laravel Go.">
+    <meta property="og:image" content="https://yousef-aman.github.io/are-we-laravel-rust-yet/og.png?v=2">
     <meta property="og:url" content="https://yousef-aman.github.io/are-we-laravel-rust-yet/">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="style.css">
@@ -16,86 +16,116 @@
 <body>
 <main>
     <header>
-        <h1>Are we Laravel Rust yet?</h1>
-        <p class="answer"><?= $covered >= 90 ? 'Pretty much.' : 'Not yet.' ?></p>
-        <p class="summary">
-            <strong><?= $covered ?> of the top 100</strong> Laravel packages have a Rust version or are built into Laravel Rust.
-            <?= count($crates) ?> crates depend on <a href="https://crates.io/crates/laravel-rust">laravel-rust</a> so far.
-        </p>
+        <div class="switch" role="group" aria-label="Language">
+            <?php foreach (Page::LANGUAGES as $language => $info): ?>
+                <button type="button" data-switch="<?= $language ?>" aria-pressed="<?= $language === 'rust' ? 'true' : 'false' ?>"><?= $info['label'] ?></button>
+            <?php endforeach ?>
+        </div>
+        <h1>Are we Laravel <?php foreach (Page::LANGUAGES as $language => $info): ?><span data-lang="<?= $language ?>"<?= $language === 'rust' ? '' : ' hidden' ?>><?= $info['label'] ?></span><?php endforeach ?> yet?</h1>
+        <?php foreach (Page::LANGUAGES as $language => $info): ?>
+            <div data-lang="<?= $language ?>"<?= $language === 'rust' ? '' : ' hidden' ?>>
+                <p class="answer"><?= $covered[$language] >= 90 ? 'Pretty much.' : 'Not yet.' ?></p>
+                <p class="summary">
+                    <strong><?= $covered[$language] ?> of the top 100</strong> Laravel packages have a <?= $info['label'] ?> version or are built into Laravel <?= $info['label'] ?>.
+                    <?= count($sources[$language]) ?> <?= $info['found'] ?> <a href="<?= $info['dependency_url'] ?>"><?= $info['dependency'] ?></a> so far.
+                </p>
+            </div>
+        <?php endforeach ?>
         <p class="updated">Updated <?= $updated->format('M j, Y H:i') ?> UTC</p>
     </header>
 
     <div class="filters">
-        <input id="search" type="search" placeholder="Search packages or crates" aria-label="Search">
-        <div class="statuses">
-            <button type="button" data-filter="" class="active">All <span><?= count($rows) ?></span></button>
-            <?php foreach (Page::STATUSES as $status => $label): ?>
-                <button type="button" data-filter="<?= $status ?>"><?= $label ?> <span><?= $counts[$status] ?? 0 ?></span></button>
-            <?php endforeach ?>
-        </div>
+        <input id="search" type="search" placeholder="Search packages, crates or modules" aria-label="Search">
+        <?php foreach (Page::LANGUAGES as $language => $info): ?>
+            <div class="statuses" data-lang="<?= $language ?>"<?= $language === 'rust' ? '' : ' hidden' ?>>
+                <button type="button" data-filter="" class="active">All <span><?= count($rows) ?></span></button>
+                <?php foreach (Page::STATUSES as $status => $label): ?>
+                    <button type="button" data-filter="<?= $status ?>"><?= $label ?> <span><?= $counts[$language][$status] ?? 0 ?></span></button>
+                <?php endforeach ?>
+            </div>
+        <?php endforeach ?>
     </div>
 
     <div class="table">
         <table>
             <thead>
-            <tr><th class="rank">#</th><th>Laravel package</th><th class="downloads">Downloads</th><th>Status</th><th>Laravel Rust</th></tr>
+            <tr>
+                <th class="rank">#</th><th>Laravel package</th><th class="downloads">Downloads</th>
+                <?php foreach (Page::LANGUAGES as $language => $info): ?>
+                    <th class="col-<?= $language ?>">Laravel <?= $info['label'] ?></th>
+                <?php endforeach ?>
+            </tr>
             </thead>
             <tbody>
             <?php foreach ($rows as $i => $row): ?>
-                <?php $crate = $row['crate']; ?>
-                <tr data-status="<?= $row['status'] ?>" data-search="<?= $e(strtolower($row['package']['name'].' '.($crate['name'] ?? '').' '.implode(' ', array_column($row['similar'], 'name')))) ?>">
+                <?php
+                $names = [$row['package']['name']];
+                foreach (array_keys(Page::LANGUAGES) as $language) {
+                    $names = [...$names, $row[$language]['item']['name'] ?? '', ...array_column($row[$language]['similar'], 'name')];
+                }
+                ?>
+                <tr data-rust="<?= $row['rust']['status'] ?>" data-go="<?= $row['go']['status'] ?>" data-search="<?= $e(strtolower(implode(' ', $names))) ?>">
                     <td class="rank"><?= $i + 1 ?></td>
                     <td>
                         <a href="https://packagist.org/packages/<?= $e($row['package']['name']) ?>"><?= $e($row['package']['name']) ?></a>
                     </td>
                     <td class="downloads"><?= Page::short($row['package']['downloads']) ?></td>
-                    <td><span class="status <?= $row['status'] ?>"><?= Page::STATUSES[$row['status']] ?></span></td>
-                    <td>
-                        <?php if ($crate): ?>
-                            <a href="https://crates.io/crates/<?= $e($crate['name']) ?>"><?= $e($crate['name']) ?></a>
-                            <span class="version"><?= $e($crate['version']) ?></span>
-                        <?php elseif ($row['docs']): ?>
-                            <a href="https://laravel.com/rust/docs/<?= $e($row['docs']) ?>">docs/<?= $e($row['docs']) ?></a>
-                        <?php endif ?>
-                        <?php if ($row['note']): ?>
-                            <div class="note"><?= $e($row['note']) ?></div>
-                        <?php endif ?>
-                        <?php if ($row['similar']): ?>
-                            <div class="note">Similar:
-                                <?php foreach ($row['similar'] as $similar): ?>
-                                    <a href="https://crates.io/crates/<?= $e($similar['name']) ?>"><?= $e($similar['name']) ?></a>
-                                <?php endforeach ?>
-                            </div>
-                        <?php endif ?>
-                    </td>
+                    <?php foreach (Page::LANGUAGES as $language => $info): ?>
+                        <?php $cell = $row[$language]; $item = $cell['item']; ?>
+                        <td class="col-<?= $language ?>">
+                            <span class="status <?= $cell['status'] ?>"><?= Page::STATUSES[$cell['status']] ?></span>
+                            <?php if ($item): ?>
+                                <a href="<?= $e(Page::link($language, $item)) ?>"><?= $e(Page::name($item)) ?></a>
+                                <?php if ($item['version']): ?>
+                                    <span class="version"><?= $e($item['version']) ?></span>
+                                <?php endif ?>
+                            <?php elseif ($cell['docs']): ?>
+                                <a href="<?= $info['docs'].$e($cell['docs']) ?>">docs/<?= $e($cell['docs']) ?></a>
+                            <?php endif ?>
+                            <?php if ($cell['note']): ?>
+                                <div class="note"><?= $e($cell['note']) ?></div>
+                            <?php endif ?>
+                            <?php if ($cell['similar']): ?>
+                                <div class="note">Similar:
+                                    <?php foreach ($cell['similar'] as $similar): ?>
+                                        <a href="<?= $e(Page::link($language, $similar)) ?>"><?= $e(Page::name($similar)) ?></a>
+                                    <?php endforeach ?>
+                                </div>
+                            <?php endif ?>
+                        </td>
+                    <?php endforeach ?>
                 </tr>
             <?php endforeach ?>
             </tbody>
         </table>
     </div>
 
-    <section class="latest">
-        <h2>Latest crates</h2>
-        <p>Everything on crates.io that depends on laravel-rust, newest first.</p>
-        <ul>
-            <?php foreach ($crates as $crate): ?>
-                <li>
-                    <a href="https://crates.io/crates/<?= $e($crate['name']) ?>"><?= $e($crate['name']) ?></a>
-                    <span class="version"><?= $e($crate['version']) ?></span>
-                    <?php if ($crate['publisher']): ?>
-                        <span class="by">by <?= $e($crate['publisher']) ?></span>
-                    <?php endif ?>
-                    <time><?= $e(substr($crate['created_at'], 0, 10)) ?></time>
-                    <?php if ($crate['description']): ?>
-                        <div class="note"><?= $e($crate['description']) ?></div>
-                    <?php endif ?>
-                </li>
-            <?php endforeach ?>
-        </ul>
-    </section>
+    <?php foreach (Page::LANGUAGES as $language => $info): ?>
+        <section class="latest" data-lang="<?= $language ?>"<?= $language === 'rust' ? '' : ' hidden' ?>>
+            <h2><?= $info['latest'] ?></h2>
+            <p><?= $info['latest_text'] ?></p>
+            <ul>
+                <?php foreach ($sources[$language] as $item): ?>
+                    <li>
+                        <a href="<?= $e(Page::link($language, $item)) ?>"><?= $e(Page::name($item)) ?></a>
+                        <?php if ($item['version']): ?>
+                            <span class="version"><?= $e($item['version']) ?></span>
+                        <?php endif ?>
+                        <?php if ($item['publisher']): ?>
+                            <span class="by">by <?= $e($item['publisher']) ?></span>
+                        <?php endif ?>
+                        <time><?= $e(substr($item['created_at'], 0, 10)) ?></time>
+                        <?php if ($item['description']): ?>
+                            <div class="note"><?= $e($item['description']) ?></div>
+                        <?php endif ?>
+                    </li>
+                <?php endforeach ?>
+            </ul>
+        </section>
+    <?php endforeach ?>
 
     <footer>
-        <p>Community project, not affiliated with Laravel. Data from Packagist and crates.io, refreshed every 6 hours.</p>
+        <p>Community project, not affiliated with Laravel. Data from Packagist, crates.io and GitHub, refreshed every 6 hours.</p>
         <p>Missing or wrong? Edit <a href="https://github.com/yousef-aman/are-we-laravel-rust-yet/blob/main/mappings.json">mappings.json</a> and open a PR.</p>
         <p>Made by <a href="https://x.com/YousefAmanDev">@YousefAmanDev</a> · <a href="https://github.com/yousef-aman/are-we-laravel-rust-yet">Source</a> · <a href="data.json">data.json</a></p>
     </footer>

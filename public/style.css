@@ -25,6 +25,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
     margin: 0;
@@ -42,6 +43,19 @@ h1 { font-size: 2.4rem; line-height: 1.1; margin: 0; }
 .answer { font-size: 3.2rem; font-weight: 800; margin: 8px 0 12px; }
 .summary { font-size: 1.1rem; max-width: 640px; margin: 0; }
 .updated { color: var(--muted); font-size: .85rem; }
+
+.switch { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 999px; }
+.switch button {
+    font: inherit;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    padding: 4px 18px;
+    cursor: pointer;
+}
+.switch button[aria-pressed="true"] { color: var(--bg); background: var(--fg); }
 
 .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 32px 0 12px; }
 #search {
@@ -75,7 +89,8 @@ th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align
 .version, .by, time { color: var(--muted); font-size: .85rem; }
 .note { color: var(--muted); font-size: .85rem; }
 
-.status { font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.status { display: block; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+html[data-language="rust"] th.col-rust, html[data-language="go"] th.col-go { color: var(--fg); font-weight: 700; }
 .status.ported { color: var(--ported); }
 .status.built-in { color: var(--built-in); }
 .status.announced { color: var(--announced); }
