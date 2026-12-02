@@ -1,0 +1,24 @@
+{
+    "name": "yousef-aman/are-we-laravel-rust-yet",
+    "description": "Which Laravel packages have a Laravel Rust version yet",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "require-dev": {
+        "pestphp/pest": "^5.3"
+    }
+}
