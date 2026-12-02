@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>document.documentElement.dataset.language = location.hash === '#go' ? 'go' : 'rust';</script>
     <title>Are we Laravel Rust yet?</title>
     <meta name="description" content="<?= $covered['rust'] ?> of the top 100 Laravel packages work with Laravel Rust, <?= $covered['go'] ?> with Laravel Go.">
     <meta property="og:title" content="Are we Laravel Rust or Go yet?">
@@ -21,9 +22,9 @@
                 <button type="button" data-switch="<?= $language ?>" aria-pressed="<?= $language === 'rust' ? 'true' : 'false' ?>"><?= $info['label'] ?></button>
             <?php endforeach ?>
         </div>
-        <h1>Are we Laravel <?php foreach (Page::LANGUAGES as $language => $info): ?><span data-lang="<?= $language ?>"<?= $language === 'rust' ? '' : ' hidden' ?>><?= $info['label'] ?></span><?php endforeach ?> yet?</h1>
+        <h1>Are we Laravel <?php foreach (Page::LANGUAGES as $language => $info): ?><span data-lang="<?= $language ?>"><?= $info['label'] ?></span><?php endforeach ?> yet?</h1>
         <?php foreach (Page::LANGUAGES as $language => $info): ?>
-            <div data-lang="<?= $language ?>"<?= $language === 'rust' ? '' : ' hidden' ?>>
+            <div data-lang="<?= $language ?>">
                 <p class="answer"><?= $covered[$language] >= 90 ? 'Pretty much.' : 'Not yet.' ?></p>
                 <p class="summary">
                     <strong><?= $covered[$language] ?> of the top 100</strong> Laravel packages have a <?= $info['label'] ?> version or are built into Laravel <?= $info['label'] ?>.
@@ -37,7 +38,7 @@
     <div class="filters">
         <input id="search" type="search" placeholder="Search packages, crates or modules" aria-label="Search">
         <?php foreach (Page::LANGUAGES as $language => $info): ?>
-            <div class="statuses" data-lang="<?= $language ?>"<?= $language === 'rust' ? '' : ' hidden' ?>>
+            <div class="statuses" data-lang="<?= $language ?>">
                 <button type="button" data-filter="" class="active">All <span><?= count($rows) ?></span></button>
                 <?php foreach (Page::STATUSES as $status => $label): ?>
                     <button type="button" data-filter="<?= $status ?>"><?= $label ?> <span><?= $counts[$language][$status] ?? 0 ?></span></button>
@@ -101,7 +102,7 @@
     </div>
 
     <?php foreach (Page::LANGUAGES as $language => $info): ?>
-        <section class="latest" data-lang="<?= $language ?>"<?= $language === 'rust' ? '' : ' hidden' ?>>
+        <section class="latest" data-lang="<?= $language ?>">
             <h2><?= $info['latest'] ?></h2>
             <p><?= $info['latest_text'] ?></p>
             <ul>

@@ -23,8 +23,7 @@ function pick(next) {
 }
 
 function show(next) {
-    language = next in titles ? next : 'rust';
-    document.querySelectorAll('[data-lang]').forEach((el) => { el.hidden = el.dataset.lang !== language; });
+    language = next === 'go' ? 'go' : 'rust';
     switches.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.switch === language)));
     document.documentElement.dataset.language = language;
     document.title = titles[language];

@@ -180,3 +180,90 @@ it('github token goes only to the github api', function () {
         ->and(Http::headers('https://crates.io/api/v1/crates', 'secret'))->not->toContain('Authorization: Bearer secret')
         ->and(Http::headers('https://api.github.com/repos/a/b', null))->not->toContain('Authorization: Bearer ');
 });
+
+function fakeGitHub(array $search, array $goMods): Http
+{
+    return new class($search, $goMods) extends Http
+    {
+        public function __construct(private array $search, private array $goMods) {}
+
+        public function json(string $url): array
+        {
+            return $this->search;
+        }
+
+        public function text(string $url): string
+        {
+            foreach ($this->goMods as $repo => $goMod) {
+                if (str_contains($url, "/{$repo}/")) {
+                    return is_int($goMod) ? throw new RuntimeException('failed', $goMod) : $goMod;
+                }
+            }
+
+            throw new RuntimeException('not found', 404);
+        }
+    };
+}
+
+function searchRepo(string $fullName): array
+{
+    return [
+        'full_name' => $fullName, 'html_url' => "https://github.com/{$fullName}", 'description' => '',
+        'created_at' => '2026-12-02T20:00:00Z', 'owner' => ['login' => explode('/', $fullName)[0]],
+    ];
+}
+
+it('a repo that copies another module path is skipped', function () {
+    $goMod = "module github.com/tighten/ziggy-go\n\nrequire go.laravel.com v0.1.0\n";
+    $http = fakeGitHub(
+        ['items' => [searchRepo('bob/my-ziggy'), searchRepo('Tighten/Ziggy-Go')]],
+        ['bob/my-ziggy' => $goMod, 'Tighten/Ziggy-Go' => $goMod],
+    );
+
+    $modules = GoModules::search($http);
+
+    expect($modules)->toHaveCount(1)
+        ->and($modules[0]['repository'])->toBe('https://github.com/Tighten/Ziggy-Go');
+});
+
+it('a go.mod client error skips that repo', function () {
+    $http = fakeGitHub(
+        ['items' => [searchRepo('blocked/repo'), searchRepo('tighten/ziggy-go')]],
+        ['blocked/repo' => 451, 'tighten/ziggy-go' => "module github.com/tighten/ziggy-go\n\nrequire go.laravel.com v0.1.0\n"],
+    );
+
+    expect(GoModules::search($http))->toHaveCount(1);
+});
+
+it('a go.mod server error stops the search', function () {
+    $http = fakeGitHub(['items' => [searchRepo('tighten/ziggy-go')]], ['tighten/ziggy-go' => 503]);
+
+    GoModules::search($http);
+})->throws(RuntimeException::class);
+
+it('incomplete search results stop the search', function () {
+    $http = fakeGitHub(['incomplete_results' => true, 'items' => [searchRepo('tighten/ziggy-go')]], []);
+
+    GoModules::search($http);
+})->throws(RuntimeException::class, 'incomplete');
+
+it('go modules repo builds an item for a hand-added module', function () {
+    $http = new class extends Http
+    {
+        public function json(string $url): array
+        {
+            return str_contains($url, '/repos/tighten/ziggy-go')
+                ? [...searchRepo('tighten/ziggy-go'), 'description' => 'Ziggy for Laravel Go']
+                : throw new RuntimeException('not found', 404);
+        }
+    };
+
+    expect(GoModules::repo($http, 'github.com/tighten/ziggy-go'))->toMatchArray([
+        'name' => 'github.com/tighten/ziggy-go',
+        'repository' => 'https://github.com/tighten/ziggy-go',
+        'publisher' => 'tighten',
+        'description' => 'Ziggy for Laravel Go',
+    ])
+        ->and(GoModules::repo($http, 'github.com/gone/away'))->toBeNull()
+        ->and(GoModules::repo($http, 'go.acme.dev/thing'))->toBeNull();
+});

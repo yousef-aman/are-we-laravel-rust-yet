@@ -103,11 +103,15 @@ it('page shows a headline per language', function () use ($updated) {
         ->toContain('Are we Laravel Rust yet?');
 });
 
-it('go view starts hidden', function () use ($updated) {
+it('page starts on rust and picks go before it paints', function () use ($updated) {
     $html = (new Page)->render([row('a/b', 'not-yet')], ['rust' => [], 'go' => []], $updated);
+    $css = file_get_contents(dirname(__DIR__).'/public/style.css');
 
-    expect($html)->toMatch('~<[^>]*data-lang="go"[^>]*hidden~')
-        ->not->toMatch('~<[^>]*data-lang="rust"[^>]*hidden~');
+    expect($html)->toContain('<html lang="en" data-language="rust">')
+        ->toMatch('~<head>.*dataset\.language = location\.hash.*<link rel="stylesheet"~s')
+        ->not->toMatch('~<[^>]*data-lang="(rust|go)"[^>]*hidden~')
+        ->and($css)->toContain('html:not([data-language="go"]) [data-lang="go"]')
+        ->toContain('html[data-language="go"] [data-lang="rust"]');
 });
 
 it('rows carry both statuses', function () use ($updated) {
@@ -134,7 +138,7 @@ it('page escapes go module text', function () use ($updated) {
         ->toContain('&lt;img src=x onerror=alert(1)&gt;');
 });
 
-it('build accepts old data without modules', function () {
+it('build rejects data without modules', function () {
     $dir = sys_get_temp_dir().'/awlry-'.uniqid();
     $from = "{$dir}-data.json";
     $packages = array_map(fn ($i) => ['name' => "acme/p{$i}", 'description' => '', 'downloads' => $i, 'repository' => ''], range(1, 60));

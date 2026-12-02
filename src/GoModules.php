@@ -13,7 +13,13 @@ final class GoModules
         $modules = [];
 
         for ($page = 1; $page <= 10; $page++) {
-            $repos = $http->json(self::SEARCH."&page={$page}")['items'] ?? [];
+            $json = $http->json(self::SEARCH."&page={$page}");
+
+            if (($json['incomplete_results'] ?? false) || ! isset($json['items'])) {
+                throw new RuntimeException('GitHub search returned incomplete results');
+            }
+
+            $repos = $json['items'];
 
             foreach ($repos as $repo) {
                 if ($module = self::module($http, $repo)) {
@@ -61,12 +67,28 @@ final class GoModules
         try {
             $goMod = $http->text("https://raw.githubusercontent.com/{$repo['full_name']}/HEAD/go.mod");
         } catch (RuntimeException $e) {
-            return $e->getCode() === 404 ? null : throw $e;
+            // a missing or blocked repo is skipped; a server error stops the build so the old page stays up
+            $skip = $e->getCode() >= 400 && $e->getCode() < 500 && $e->getCode() !== 429;
+
+            return $skip ? null : throw $e;
         }
 
         $module = self::parseGoMod($goMod);
 
-        return $module ? [...self::item($repo), 'name' => $module] : null;
+        if ($module === null || ! self::belongs($module, $repo['full_name'])) {
+            return null;
+        }
+
+        return [...self::item($repo), 'name' => $module];
+    }
+
+    // a copied repo keeps the original module path, so only the repo the path points to may claim it
+    private static function belongs(string $module, string $fullName): bool
+    {
+        $module = strtolower($module);
+        $home = 'github.com/'.strtolower($fullName);
+
+        return ! str_starts_with($module, 'github.com/') || $module === $home || str_starts_with($module, "{$home}/");
     }
 
     private static function item(array $repo): array

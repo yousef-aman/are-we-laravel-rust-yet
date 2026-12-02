@@ -3,7 +3,14 @@
         "livewire/livewire",
         "filament/filament"
     ],
-    "go-modules": [],
+    "go-modules": [
+        "github.com/tighten/ziggy-go",
+        "github.com/jeffersongoncalves/laravel-go-shopify",
+        "github.com/jeffersongoncalves/laravel-go-trustpilot",
+        "github.com/jeffersongoncalves/laravel-go-discord-logger",
+        "github.com/jeffersongoncalves/laravel-go-brazil-holidays",
+        "github.com/jeffersongoncalves/laravel-go-security-headers"
+    ],
     "exclude": [
         "api-platform/core",
         "barryvdh/laravel-ide-helper",

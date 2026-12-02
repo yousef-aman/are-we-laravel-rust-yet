@@ -25,7 +25,9 @@
 }
 
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
+[hidden],
+html:not([data-language="go"]) [data-lang="go"],
+html[data-language="go"] [data-lang="rust"] { display: none !important; }
 
 body {
     margin: 0;
