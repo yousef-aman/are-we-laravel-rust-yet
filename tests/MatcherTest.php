@@ -127,3 +127,43 @@ it('mapping passes similar crates through', function () {
     expect($rows[0]['status'])->toBe('not-yet')
         ->and($rows[0]['similar'][0]['name'])->toBe('laravel-rust-studio');
 });
+
+it('same name from another owner is not a port', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('laravel/horizon', 'https://github.com/laravel/horizon')],
+        [crate('laravel-horizon', 'https://github.com/randomdev/laravel-horizon-rs')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('not-yet');
+});
+
+it('not ready description alone means announced', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('acme/laravel-thing', 'https://github.com/acme/laravel-thing')],
+        [crate('acme-laravel-thing', 'https://github.com/acme/laravel-thing-rust', '0.1.0', 'Under development; not ready for use.')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('announced');
+});
+
+it('strips stacked suffixes from repo names', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('lettermint/lettermint-laravel', 'https://github.com/lettermint/lettermint-laravel')],
+        [crate('lettermint-laravel', 'https://github.com/lettermint/lettermint-laravel-rust')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('ported');
+});
+
+it('a note-only mapping still auto-matches', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('livewire/livewire', 'https://github.com/livewire/livewire')],
+        [crate('livewire-livewire', 'https://github.com/livewire/livewire-rust')],
+        ['exclude' => [], 'packages' => ['livewire/livewire' => ['note' => 'No Rust version yet.']]],
+    );
+
+    expect($rows[0]['status'])->toBe('ported');
+});

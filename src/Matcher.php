@@ -49,9 +49,10 @@ final class Matcher
 
     private function row(array $package, array $crates, array $byName, ?array $mapping): array
     {
-        $crate = $mapping === null
-            ? $this->find($package, $crates, $byName)
-            : $byName[$mapping['crate'] ?? ''] ?? null;
+        $pinned = isset($mapping['crate']) || isset($mapping['status']);
+        $crate = $pinned
+            ? $byName[$mapping['crate'] ?? ''] ?? null
+            : $this->find($package, $crates, $byName);
 
         $status = $mapping['status'] ?? match (true) {
             $crate === null => 'not-yet',
@@ -73,11 +74,13 @@ final class Matcher
     {
         $sameName = str_replace('/', '-', strtolower($package['name']));
 
-        if (isset($byName[$sameName])) {
+        $repo = $this->ownerAndStem($package['repository']);
+        $owners = array_filter([strtolower(explode('/', $package['name'])[0]), $repo[0] ?? null]);
+        $sameNameOwner = $this->ownerAndStem($byName[$sameName]['repository'] ?? '')[0] ?? null;
+
+        if (isset($byName[$sameName]) && in_array($sameNameOwner, $owners, true)) {
             return $byName[$sameName];
         }
-
-        $repo = $this->ownerAndStem($package['repository']);
 
         if ($repo === null) {
             return null;
@@ -98,14 +101,13 @@ final class Matcher
             return null;
         }
 
-        $stem = preg_replace(['~\.git$~', '~^laravel-rust-~', '~^laravel-~', '~-(rust|laravel|php)$~'], '', strtolower($m[2]));
+        $stem = preg_replace(['~\.git$~', '~^laravel-rust-~', '~^laravel-~', '~(-(rust|laravel|php))+$~'], '', strtolower($m[2]));
 
         return [strtolower($m[1]), $stem];
     }
 
     private function notReady(array $crate): bool
     {
-        return str_contains($crate['version'], '-')
-            && preg_match('/not ready|under development|placeholder/i', $crate['description']) === 1;
+        return preg_match('/not ready|under development|placeholder/i', $crate['description']) === 1;
     }
 }

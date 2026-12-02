@@ -12,7 +12,7 @@ function apiFixture(string $name): array
 it('packagist parse keeps name downloads repository', function () {
     $packages = Packagist::parse(apiFixture('packagist'));
 
-    expect($packages)->toHaveCount(100)
+    expect($packages)->toHaveCount(99)
         ->and($packages[0]['name'])->toBe('laravel/framework')
         ->and($packages[0]['downloads'])->toBeGreaterThan(0)
         ->and($packages[0]['repository'])->toBe('https://github.com/laravel/framework');
@@ -87,4 +87,30 @@ it('packagist reads a single package', function () {
     expect($package['name'])->toBe('livewire/livewire')
         ->and($package['repository'])->toBe('https://github.com/livewire/livewire')
         ->and($package['downloads'])->toBe(131843293);
+});
+
+it('packagist package is null only for a 404', function () {
+    $http = new class extends Http
+    {
+        public int $status = 404;
+
+        public function json(string $url): array
+        {
+            throw new RuntimeException('nope', $this->status);
+        }
+    };
+
+    expect(Packagist::package($http, 'a/missing'))->toBeNull();
+
+    $http->status = 429;
+    Packagist::package($http, 'a/busy');
+})->throws(RuntimeException::class);
+
+it('packagist drops abandoned packages', function () {
+    $packages = Packagist::parse(['results' => [
+        ['name' => 'fruitcake/laravel-cors', 'downloads' => 9, 'abandoned' => true],
+        ['name' => 'a/fine', 'downloads' => 5],
+    ]]);
+
+    expect(array_column($packages, 'name'))->toBe(['a/fine']);
 });

@@ -31,7 +31,7 @@ class Http
             }
 
             if ($body === false || $status !== 200) {
-                throw new RuntimeException("GET {$url} failed: ".($error ?: "HTTP {$status}"));
+                throw new RuntimeException("GET {$url} failed: ".($error ?: "HTTP {$status}"), $status);
             }
 
             $data = json_decode($body, true);

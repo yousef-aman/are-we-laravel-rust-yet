@@ -25,8 +25,8 @@ final class Packagist
     {
         try {
             return self::parsePackage($http->json("https://packagist.org/packages/{$name}.json"));
-        } catch (\RuntimeException) {
-            return null;
+        } catch (\RuntimeException $e) {
+            return $e->getCode() === 404 ? null : throw $e;
         }
     }
 
@@ -44,11 +44,13 @@ final class Packagist
 
     public static function parse(array $json): array
     {
-        return array_map(fn (array $result) => [
+        $results = array_filter($json['results'] ?? [], fn (array $result) => empty($result['abandoned']));
+
+        return array_values(array_map(fn (array $result) => [
             'name' => $result['name'],
             'description' => $result['description'] ?? '',
             'downloads' => $result['downloads'] ?? 0,
             'repository' => $result['repository'] ?? '',
-        ], $json['results'] ?? []);
+        ], $results));
     }
 }

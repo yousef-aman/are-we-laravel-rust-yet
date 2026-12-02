@@ -66,3 +66,13 @@ it('build refuses empty data', function () {
         ->and(implode("\n", $output))->toContain('Not enough data')
         ->and(is_dir($dir))->toBeFalse();
 });
+
+it('headline counts only listed packages', function () use ($updated) {
+    $extra = row('spatie/laravel-package-tools', 'ported', pageCrate('spatie-laravel-package-tools', '2026-12-01T00:00:00Z'));
+    $extra['package']['listed'] = false;
+    $listed = row('laravel/socialite', 'built-in', null, 'social-login');
+
+    $html = (new Page)->render([$extra, $listed], [], $updated);
+
+    expect($html)->toContain('1 of the top 100');
+});

@@ -32,7 +32,7 @@ try {
 
         foreach (array_unique($extra) as $name) {
             if ($package = Packagist::package($http, $name)) {
-                $packages[] = $package;
+                $packages[] = [...$package, 'listed' => in_array($name, $mappings['include'], true)];
             }
         }
 

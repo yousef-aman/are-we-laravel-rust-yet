@@ -15,8 +15,11 @@ final class Page
 
     public function render(array $rows, array $crates, DateTimeImmutable $updated): string
     {
+        // packages pulled in only because a crate exists would skew the headline, so count the listed ones
+        $listed = array_filter($rows, fn (array $row) => $row['package']['listed'] ?? true);
+
         $covered = count(array_filter(
-            array_slice($rows, 0, 100),
+            array_slice($listed, 0, 100),
             fn (array $row) => in_array($row['status'], ['ported', 'built-in'], true),
         ));
 
