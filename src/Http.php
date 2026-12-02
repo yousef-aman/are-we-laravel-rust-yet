@@ -8,7 +8,20 @@ class Http
 {
     private const USER_AGENT = 'are-we-laravel-rust-yet (https://github.com/yousef-aman/are-we-laravel-rust-yet)';
 
+    public function __construct(private ?string $token = null) {}
+
     public function json(string $url): array
+    {
+        $data = json_decode($this->text($url), true);
+
+        if (! is_array($data)) {
+            throw new RuntimeException("GET {$url} did not return JSON");
+        }
+
+        return $data;
+    }
+
+    public function text(string $url): string
     {
         for ($attempt = 1; ; $attempt++) {
             $curl = curl_init($url);
@@ -17,7 +30,7 @@ class Http
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_TIMEOUT => 20,
                 CURLOPT_USERAGENT => self::USER_AGENT,
-                CURLOPT_HTTPHEADER => ['Accept: application/json'],
+                CURLOPT_HTTPHEADER => self::headers($url, $this->token),
             ]);
 
             $body = curl_exec($curl);
@@ -34,13 +47,18 @@ class Http
                 throw new RuntimeException("GET {$url} failed: ".($error ?: "HTTP {$status}"), $status);
             }
 
-            $data = json_decode($body, true);
-
-            if (! is_array($data)) {
-                throw new RuntimeException("GET {$url} did not return JSON");
-            }
-
-            return $data;
+            return $body;
         }
+    }
+
+    public static function headers(string $url, ?string $token): array
+    {
+        $headers = ['Accept: application/json'];
+
+        if ($token && parse_url($url, PHP_URL_HOST) === 'api.github.com') {
+            $headers[] = "Authorization: Bearer {$token}";
+        }
+
+        return $headers;
     }
 }

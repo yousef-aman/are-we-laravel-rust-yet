@@ -1,6 +1,7 @@
 <?php
 
 use App\Crates;
+use App\GoModules;
 use App\Http;
 use App\Packagist;
 
@@ -113,4 +114,69 @@ it('packagist drops abandoned packages', function () {
     ]]);
 
     expect(array_column($packages, 'name'))->toBe(['a/fine']);
+});
+
+it('go mod parse keeps only libraries that require laravel go', function () {
+    $block = "module github.com/acme/laravel-go-thing\n\ngo 1.27\n\nrequire (\n\tgithub.com/x/y v1.0.0\n\tgo.laravel.com v0.1.0\n)\n";
+    $single = "module github.com/tighten/ziggy-go\n\nrequire go.laravel.com v0.1.0\n";
+    $indirect = "module github.com/acme/other\n\nrequire (\n\tgo.laravel.com v0.1.0 // indirect\n)\n";
+
+    expect(GoModules::parseGoMod($block))->toBe('github.com/acme/laravel-go-thing')
+        ->and(GoModules::parseGoMod($single))->toBe('github.com/tighten/ziggy-go')
+        ->and(GoModules::parseGoMod($indirect))->toBe('github.com/acme/other')
+        ->and(GoModules::parseGoMod("module app\n\nrequire go.laravel.com v0.1.0\n"))->toBeNull()
+        ->and(GoModules::parseGoMod("module github.com/acme/plain\n\nrequire github.com/x/y v1.0.0\n"))->toBeNull()
+        ->and(GoModules::parseGoMod("module go.laravel.com\n\nrequire github.com/x/y v1.0.0\n"))->toBeNull()
+        ->and(GoModules::parseGoMod("module github.com/acme/notes\n\n// go.laravel.com someday\n"))->toBeNull();
+});
+
+it('go modules search keeps repos whose go.mod requires laravel go', function () {
+    $http = new class extends Http
+    {
+        public function json(string $url): array
+        {
+            return ['total_count' => 2, 'items' => [
+                ['full_name' => 'tighten/ziggy-go', 'html_url' => 'https://github.com/tighten/ziggy-go', 'description' => 'Ziggy for Laravel Go', 'created_at' => '2026-12-02T20:00:00Z', 'owner' => ['login' => 'tighten']],
+                ['full_name' => 'someone/demo-app', 'html_url' => 'https://github.com/someone/demo-app', 'description' => null, 'created_at' => '2026-12-02T21:00:00Z', 'owner' => ['login' => 'someone']],
+            ]];
+        }
+
+        public function text(string $url): string
+        {
+            return str_contains($url, 'tighten/ziggy-go')
+                ? "module github.com/tighten/ziggy-go\n\nrequire go.laravel.com v0.1.0\n"
+                : throw new RuntimeException('not found', 404);
+        }
+    };
+
+    $modules = GoModules::search($http);
+
+    expect($modules)->toHaveCount(1)
+        ->and($modules[0])->toMatchArray([
+            'name' => 'github.com/tighten/ziggy-go',
+            'repository' => 'https://github.com/tighten/ziggy-go',
+            'publisher' => 'tighten',
+            'created_at' => '2026-12-02T20:00:00Z',
+            'description' => 'Ziggy for Laravel Go',
+            'version' => '',
+        ]);
+});
+
+it('go modules search fails loudly when github fails', function () {
+    $http = new class extends Http
+    {
+        public function json(string $url): array
+        {
+            throw new RuntimeException('rate limited', 403);
+        }
+    };
+
+    GoModules::search($http);
+})->throws(RuntimeException::class, 'rate limited');
+
+it('github token goes only to the github api', function () {
+    expect(Http::headers('https://api.github.com/search/repositories?q=x', 'secret'))->toContain('Authorization: Bearer secret')
+        ->and(Http::headers('https://raw.githubusercontent.com/a/b/HEAD/go.mod', 'secret'))->not->toContain('Authorization: Bearer secret')
+        ->and(Http::headers('https://crates.io/api/v1/crates', 'secret'))->not->toContain('Authorization: Bearer secret')
+        ->and(Http::headers('https://api.github.com/repos/a/b', null))->not->toContain('Authorization: Bearer ');
 });
