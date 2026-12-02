@@ -59,11 +59,11 @@
         "wnx/laravel-stats",
         "xethron/migrations-generator"
     ],
-    "packages": {
+    "rust": {
         "filament/filament": {
-            "crate": "filament-rust",
             "note": "Filament announced a Rust version at filamentphp.com/rust",
-            "status": "announced"
+            "status": "announced",
+            "port": "filament-rust"
         },
         "livewire/livewire": {
             "note": "No Rust version. Laravel Rust apps use Inertia for the frontend."
@@ -246,6 +246,70 @@
             "similar": [
                 "laravel-rust-disposable-email"
             ]
+        }
+    },
+    "go": {
+        "inertiajs/inertia-laravel": {
+            "status": "built-in",
+            "docs": "inertia"
+        },
+        "laravel/socialite": {
+            "status": "built-in",
+            "docs": "social-login"
+        },
+        "laravel/pennant": {
+            "status": "built-in",
+            "docs": "feature-flags"
+        },
+        "laravel/scout": {
+            "status": "built-in",
+            "docs": "search"
+        },
+        "laravel/reverb": {
+            "status": "built-in",
+            "docs": "websockets"
+        },
+        "laravel/slack-notification-channel": {
+            "status": "built-in",
+            "docs": "slack"
+        },
+        "fruitcake/php-cors": {
+            "status": "built-in",
+            "docs": "routing#cors"
+        },
+        "fruitcake/laravel-cors": {
+            "status": "built-in",
+            "docs": "routing#cors"
+        },
+        "barryvdh/laravel-cors": {
+            "status": "built-in",
+            "docs": "routing#cors"
+        },
+        "spatie/ignition": {
+            "status": "built-in",
+            "docs": "errors#debug-mode",
+            "note": "The debug error page"
+        },
+        "spatie/laravel-ignition": {
+            "status": "built-in",
+            "docs": "errors#debug-mode",
+            "note": "The debug error page"
+        },
+        "facade/ignition": {
+            "status": "built-in",
+            "docs": "errors#debug-mode",
+            "note": "The debug error page"
+        },
+        "laravel/fortify": {
+            "status": "built-in",
+            "docs": "authentication",
+            "note": "Login, password resets and email verification. No two-factor in the docs yet."
+        },
+        "livewire/livewire": {
+            "note": "No Go version. Laravel Go apps use Inertia for the frontend."
+        },
+        "filament/filament": {
+            "note": "No Go version announced."
         }
     }
 }

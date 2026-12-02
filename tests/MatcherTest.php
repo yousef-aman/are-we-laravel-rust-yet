@@ -30,7 +30,7 @@ it('matches a port by crate name', function () use ($noMappings) {
     );
 
     expect($rows[0]['status'])->toBe('ported')
-        ->and($rows[0]['crate']['name'])->toBe('spatie-laravel-permission');
+        ->and($rows[0]['item']['name'])->toBe('spatie-laravel-permission');
 });
 
 it('matches a port by repo owner and stem', function () use ($noMappings) {
@@ -41,7 +41,7 @@ it('matches a port by repo owner and stem', function () use ($noMappings) {
     );
 
     expect($rows[0]['status'])->toBe('ported')
-        ->and($rows[0]['crate']['name'])->toBe('laravel-ffmpeg');
+        ->and($rows[0]['item']['name'])->toBe('laravel-ffmpeg');
 });
 
 it('does not match a different owner with the same stem', function () use ($noMappings) {
@@ -52,18 +52,18 @@ it('does not match a different owner with the same stem', function () use ($noMa
     );
 
     expect($rows[0]['status'])->toBe('not-yet')
-        ->and($rows[0]['crate'])->toBeNull();
+        ->and($rows[0]['item'])->toBeNull();
 });
 
 it('not ready crates are announced', function () {
     $rows = (new Matcher)->match(
         [package('filament/filament', 'https://github.com/filamentphp/filament')],
         [crate('filament-rust', '', '0.1.0-alpha.1', 'Filament for Rust. Under development; not ready for use.')],
-        ['exclude' => [], 'packages' => ['filament/filament' => ['crate' => 'filament-rust']]],
+        ['exclude' => [], 'packages' => ['filament/filament' => ['port' => 'filament-rust']]],
     );
 
     expect($rows[0]['status'])->toBe('announced')
-        ->and($rows[0]['crate']['name'])->toBe('filament-rust');
+        ->and($rows[0]['item']['name'])->toBe('filament-rust');
 });
 
 it('mapping sets built in', function () {
@@ -88,7 +88,7 @@ it('picks one crate per package', function () use ($noMappings) {
     );
 
     expect($rows[0]['status'])->toBe('ported')
-        ->and($rows[0]['crate']['name'])->toBe('flareapp-laravel');
+        ->and($rows[0]['item']['name'])->toBe('flareapp-laravel');
 });
 
 it('excluded packages are dropped', function () {
@@ -166,4 +166,51 @@ it('a note-only mapping still auto-matches', function () use ($noMappings) {
     );
 
     expect($rows[0]['status'])->toBe('ported');
+});
+
+it('matches a go port by repo owner and stem', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('tightenco/ziggy', 'https://github.com/tighten/ziggy')],
+        [crate('github.com/tighten/ziggy-go', 'https://github.com/tighten/ziggy-go')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('ported')
+        ->and($rows[0]['item']['name'])->toBe('github.com/tighten/ziggy-go');
+});
+
+it('strips the laravel-go prefix', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('acme/laravel-thing', 'https://github.com/acme/laravel-thing')],
+        [crate('github.com/acme/laravel-go-thing', 'https://github.com/acme/laravel-go-thing')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('ported');
+});
+
+it('compare puts rust and go side by side', function () {
+    $rows = (new Matcher)->compare(
+        [package('spatie/laravel-permission', 'https://github.com/spatie/laravel-permission'), package('laravel/framework')],
+        ['rust' => [crate('spatie-laravel-permission', 'https://github.com/spatie/laravel-permission-rust')], 'go' => []],
+        ['include' => [], 'exclude' => ['laravel/framework'], 'rust' => [], 'go' => ['spatie/laravel-permission' => ['note' => 'Not in Go yet.']]],
+    );
+
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]['package']['name'])->toBe('spatie/laravel-permission')
+        ->and($rows[0]['rust']['status'])->toBe('ported')
+        ->and($rows[0]['rust']['item']['name'])->toBe('spatie-laravel-permission')
+        ->and($rows[0]['go']['status'])->toBe('not-yet')
+        ->and($rows[0]['go']['note'])->toBe('Not in Go yet.')
+        ->and($rows[0]['go'])->not->toHaveKey('package');
+});
+
+it('guesses php package names from go modules', function () {
+    $names = (new Matcher)->candidates([
+        crate('github.com/jeffersongoncalves/laravel-go-shopify', 'https://github.com/jeffersongoncalves/laravel-go-shopify'),
+        crate('github.com/tighten/ziggy-go', 'https://github.com/tighten/ziggy-go'),
+    ]);
+
+    expect($names)->toContain('jeffersongoncalves/laravel-shopify')
+        ->toContain('tighten/ziggy');
 });

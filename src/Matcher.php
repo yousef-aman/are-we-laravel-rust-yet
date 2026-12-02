@@ -4,9 +4,9 @@ namespace App;
 
 final class Matcher
 {
-    public function match(array $packages, array $crates, array $mappings): array
+    public function match(array $packages, array $items, array $mappings): array
     {
-        $byName = array_column($crates, null, 'name');
+        $byName = array_column($items, null, 'name');
         $rows = [];
 
         foreach ($packages as $package) {
@@ -14,7 +14,30 @@ final class Matcher
                 continue;
             }
 
-            $rows[] = $this->row($package, $crates, $byName, $mappings['packages'][$package['name']] ?? null);
+            $rows[] = $this->row($package, $items, $byName, $mappings['packages'][$package['name']] ?? null);
+        }
+
+        return $rows;
+    }
+
+    public function compare(array $packages, array $sources, array $mappings): array
+    {
+        $cells = [];
+
+        foreach ($sources as $language => $items) {
+            $cells[$language] = $this->match($packages, $items, ['exclude' => $mappings['exclude'] ?? [], 'packages' => $mappings[$language] ?? []]);
+        }
+
+        $rows = [];
+
+        foreach (array_keys(reset($cells) ?: []) as $i) {
+            $row = ['package' => reset($cells)[$i]['package']];
+
+            foreach ($cells as $language => $matched) {
+                $row[$language] = array_diff_key($matched[$i], ['package' => true]);
+            }
+
+            $rows[] = $row;
         }
 
         return $rows;
@@ -37,7 +60,7 @@ final class Matcher
                 $names[] = "{$owner}/{$rest}";
             }
 
-            $phpRepo = preg_replace(['~^laravel-rust-~', '~-rust$~'], ['laravel-', ''], $repo);
+            $phpRepo = preg_replace(['~^laravel-(rust|go)-~', '~-(rust|go)$~'], ['laravel-', ''], $repo);
 
             if ($phpRepo !== $repo) {
                 $names[] = "{$owner}/{$phpRepo}";
@@ -47,23 +70,23 @@ final class Matcher
         return array_values(array_unique($names));
     }
 
-    private function row(array $package, array $crates, array $byName, ?array $mapping): array
+    private function row(array $package, array $items, array $byName, ?array $mapping): array
     {
-        $pinned = isset($mapping['crate']) || isset($mapping['status']);
-        $crate = $pinned
-            ? $byName[$mapping['crate'] ?? ''] ?? null
-            : $this->find($package, $crates, $byName);
+        $pinned = isset($mapping['port']) || isset($mapping['status']);
+        $item = $pinned
+            ? $byName[$mapping['port'] ?? ''] ?? null
+            : $this->find($package, $items, $byName);
 
         $status = $mapping['status'] ?? match (true) {
-            $crate === null => 'not-yet',
-            $this->notReady($crate) => 'announced',
+            $item === null => 'not-yet',
+            $this->notReady($item) => 'announced',
             default => 'ported',
         };
 
         return [
             'package' => $package,
             'status' => $status,
-            'crate' => $crate,
+            'item' => $item,
             'docs' => $mapping['docs'] ?? null,
             'note' => $mapping['note'] ?? null,
             'similar' => array_values(array_filter(array_map(fn (string $name) => $byName[$name] ?? null, $mapping['similar'] ?? []))),
@@ -101,7 +124,7 @@ final class Matcher
             return null;
         }
 
-        $stem = preg_replace(['~\.git$~', '~^laravel-rust-~', '~^laravel-~', '~(-(rust|laravel|php))+$~'], '', strtolower($m[2]));
+        $stem = preg_replace(['~\.git$~', '~^laravel-(rust|go)-~', '~^(laravel|go)-~', '~(-(rust|go|laravel|php))+$~'], '', strtolower($m[2]));
 
         return [strtolower($m[1]), $stem];
     }
