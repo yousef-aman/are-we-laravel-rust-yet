@@ -1,5 +1,5 @@
 const search = document.getElementById('search');
-const rows = document.querySelectorAll('tbody tr');
+const rows = document.querySelectorAll('tr[data-search]');
 const filters = document.querySelectorAll('[data-filter]');
 const switches = document.querySelectorAll('[data-switch]');
 const titles = { rust: 'Are we Laravel Rust yet?', go: 'Are we Laravel Go yet?' };
