@@ -245,7 +245,32 @@ it('mapped go modules stay out of the latest list', function () {
 it('page explains each status', function () use ($updated) {
     $html = (new Page)->render([row('a/b', 'not-yet')], ['rust' => [], 'go' => []], $updated);
 
-    expect($html)->toContain('<dl class="legend">')
-        ->toContain('<dt><span class="status community">Community</span></dt>')
-        ->toContain('<dt><span class="status alternative">Alternative</span></dt>');
+    expect($html)->toContain('<table class="breakdown">')
+        ->toContain('<td><span class="status community">Community</span></td>')
+        ->toContain('<td><span class="status alternative">Alternative</span></td>')
+        ->toContain('Someone else ported it');
+});
+
+it('stats count the top 100 per language', function () {
+    $unlisted = row('z/z', 'ported', pageCrate('z-z', '2026-12-01T00:00:00Z'));
+    $unlisted['package']['listed'] = false;
+    $rows = [row('a/a', 'ported'), row('b/b', 'community'), row('c/c', 'built-in'), row('d/d', 'not-yet'), $unlisted];
+
+    $stats = Page::stats($rows);
+
+    expect($stats['rust'])->toMatchArray(['covered' => 3, 'total' => 4, 'percent' => 75])
+        ->and($stats['rust']['counts']['not-yet'])->toBe(1)
+        ->and($stats['rust']['counts'])->not->toHaveKey('alternative')
+        ->and($stats['go'])->toMatchArray(['covered' => 0, 'total' => 4, 'percent' => 0]);
+});
+
+it('page shows coverage cards', function () use ($updated) {
+    $rows = [row('a/a', 'ported'), row('b/b', 'community'), row('c/c', 'built-in'), row('d/d', 'not-yet')];
+
+    $html = (new Page)->render($rows, ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('<section class="coverage">')
+        ->toContain('<span class="percent">75%</span>')
+        ->toContain('3 of 4 covered')
+        ->toContain('<span class="seg ported" style="width:25%"');
 });

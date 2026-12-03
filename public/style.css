@@ -87,10 +87,21 @@ h1 { font-size: 2.4rem; line-height: 1.1; margin: 0; }
 .statuses button.active { border-color: var(--fg); }
 .statuses span { color: var(--muted); }
 
-.help { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
-.help summary { cursor: pointer; }
-.legend { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; }
-.legend dd { margin: 0; }
+.coverage { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 32px 0 16px; }
+.card { border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.card h2 { font-size: 1rem; margin: 0; color: var(--muted); font-weight: 600; }
+.card p { margin: 4px 0; }
+.percent { font-size: 3rem; font-weight: 800; line-height: 1.1; }
+.bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 12px; background: var(--line); }
+.seg.ported { background: var(--ported); }
+.seg.community { background: var(--community); }
+.seg.built-in { background: var(--built-in); }
+.seg.announced { background: var(--announced); }
+.seg.alternative { background: var(--alternative); }
+.seg.not-yet { background: var(--line); }
+.breakdown { margin-top: 8px; }
+.breakdown .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.note { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
 
 .table { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }

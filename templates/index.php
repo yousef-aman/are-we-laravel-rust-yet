@@ -35,6 +35,42 @@
         <p class="updated">Updated <?= $updated->format('M j, Y H:i') ?> UTC</p>
     </header>
 
+    <section class="coverage">
+        <?php foreach (Page::LANGUAGES as $language => $info): ?>
+            <?php $stat = $stats[$language]; ?>
+            <div class="card col-<?= $language ?>">
+                <h2>Laravel <?= $info['label'] ?></h2>
+                <p><span class="percent"><?= $stat['percent'] ?>%</span></p>
+                <p><?= $stat['covered'] ?> of <?= $stat['total'] ?> covered</p>
+                <div class="bar" role="img" aria-label="<?= $stat['percent'] ?>% covered">
+                    <?php foreach (Page::STATUSES as $status => $label): ?>
+                        <?php if ($count = $stat['counts'][$status] ?? 0): ?>
+                            <span class="seg <?= $status ?>" style="width:<?= Page::width($count, $stat['total']) ?>%" title="<?= $label ?>: <?= $count ?>"></span>
+                        <?php endif ?>
+                    <?php endforeach ?>
+                </div>
+            </div>
+        <?php endforeach ?>
+    </section>
+
+    <table class="breakdown">
+        <thead>
+        <tr><th>Status</th><th>Meaning</th><?php foreach (Page::LANGUAGES as $info): ?><th class="num"><?= $info['label'] ?></th><?php endforeach ?></tr>
+        </thead>
+        <tbody>
+        <?php foreach (Page::STATUSES as $status => $label): ?>
+            <tr>
+                <td><span class="status <?= $status ?>"><?= $label ?></span></td>
+                <td><?= $e(Page::HELP[$status]) ?></td>
+                <?php foreach (array_keys(Page::LANGUAGES) as $language): ?>
+                    <td class="num"><?= $stats[$language]['counts'][$status] ?? 0 ?></td>
+                <?php endforeach ?>
+            </tr>
+        <?php endforeach ?>
+        </tbody>
+    </table>
+    <p class="note">Counts are for the top 100 Laravel packages by downloads.</p>
+
     <div class="filters">
         <input id="search" type="search" placeholder="Search packages, crates or modules" aria-label="Search">
         <?php foreach (Page::LANGUAGES as $language => $info): ?>
@@ -46,16 +82,6 @@
             </div>
         <?php endforeach ?>
     </div>
-
-    <details class="help">
-        <summary>What the statuses mean</summary>
-        <dl class="legend">
-            <?php foreach (Page::STATUSES as $status => $label): ?>
-                <dt><span class="status <?= $status ?>"><?= $label ?></span></dt>
-                <dd><?= $e(Page::HELP[$status]) ?></dd>
-            <?php endforeach ?>
-        </dl>
-    </details>
 
     <div class="table">
         <table>
