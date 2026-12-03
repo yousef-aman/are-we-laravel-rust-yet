@@ -11,6 +11,7 @@ final class Page
         'community' => 'Community',
         'built-in' => 'Built in',
         'announced' => 'Announced',
+        'alternative' => 'Alternative',
         'not-yet' => 'Not yet',
     ];
 

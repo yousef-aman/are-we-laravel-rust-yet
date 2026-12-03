@@ -197,3 +197,19 @@ it('lookup crates count as ports but stay out of the latest list', function () {
         ->and($html)->toContain('12 crates depend on')
         ->and($data['lookups'])->toHaveCount(1);
 });
+
+it('alternatives do not count in the headline', function () use ($updated) {
+    $alternative = cell('alternative');
+    $alternative['similar'] = [pageCrate('laravel-mongodb', '2026-12-01T00:00:00Z')];
+    $rows = [
+        ['package' => ['name' => 'mongodb/laravel-mongodb', 'description' => '', 'downloads' => 1000, 'repository' => ''], 'rust' => $alternative, 'go' => cell('not-yet')],
+        row('laravel/socialite', 'built-in', null, 'social-login'),
+    ];
+
+    $html = (new Page)->render($rows, ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('1 of the top 100</strong> Laravel packages have a Rust version')
+        ->toContain('<span class="status alternative">Alternative</span>')
+        ->toContain('data-filter="alternative"')
+        ->toContain('https://crates.io/crates/laravel-mongodb');
+});

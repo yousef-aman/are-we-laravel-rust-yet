@@ -79,8 +79,10 @@ final class Matcher
         $community = $pinned || $item ? null : $this->community($package, $items);
         $item ??= $community;
 
+        $similar = array_values(array_filter(array_map(fn (string $name) => $byName[$name] ?? null, $mapping['similar'] ?? [])));
+
         $status = $mapping['status'] ?? match (true) {
-            $item === null => 'not-yet',
+            $item === null => $similar ? 'alternative' : 'not-yet',
             $community !== null => 'community',
             $this->notReady($item) => 'announced',
             default => 'ported',
@@ -92,7 +94,7 @@ final class Matcher
             'item' => $item,
             'docs' => $mapping['docs'] ?? null,
             'note' => $mapping['note'] ?? null,
-            'similar' => array_values(array_filter(array_map(fn (string $name) => $byName[$name] ?? null, $mapping['similar'] ?? []))),
+            'similar' => $similar,
         ];
     }
 

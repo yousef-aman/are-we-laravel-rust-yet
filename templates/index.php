@@ -90,7 +90,7 @@
                                 <div class="note"><?= $e($cell['note']) ?></div>
                             <?php endif ?>
                             <?php if ($cell['similar']): ?>
-                                <div class="note">Similar:
+                                <div class="note"><?= $cell['status'] === 'alternative' ? 'Alternatives' : 'Similar' ?>:
                                     <?php foreach ($cell['similar'] as $similar): ?>
                                         <a href="<?= $e(Page::link($language, $similar)) ?>"><?= $e(Page::name($similar)) ?></a>
                                     <?php endforeach ?>

@@ -8,6 +8,7 @@
     --community: #0f766e;
     --built-in: #1d4ed8;
     --announced: #a16207;
+    --alternative: #7c3aed;
     --not-yet: #8b8b96;
 }
 
@@ -22,6 +23,7 @@
         --community: #5eead4;
         --built-in: #93b4fd;
         --announced: #facc15;
+        --alternative: #c4b5fd;
         --not-yet: #7c7c88;
     }
 }
@@ -99,6 +101,7 @@ html[data-language="rust"] th.col-rust, html[data-language="go"] th.col-go { col
 .status.community { color: var(--community); }
 .status.built-in { color: var(--built-in); }
 .status.announced { color: var(--announced); }
+.status.alternative { color: var(--alternative); }
 .status.not-yet { color: var(--not-yet); }
 
 .latest { margin-top: 56px; }

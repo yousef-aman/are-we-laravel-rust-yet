@@ -124,7 +124,7 @@ it('mapping passes similar crates through', function () {
         ['exclude' => [], 'packages' => ['laravel/telescope' => ['similar' => ['laravel-rust-studio']]]],
     );
 
-    expect($rows[0]['status'])->toBe('not-yet')
+    expect($rows[0]['status'])->toBe('alternative')
         ->and($rows[0]['similar'][0]['name'])->toBe('laravel-rust-studio');
 });
 
@@ -337,4 +337,19 @@ it('strips a rust- prefix', function () use ($noMappings) {
     );
 
     expect($rows[0]['status'])->toBe('ported');
+});
+
+it('similar items make an alternative', function () {
+    $rows = (new Matcher)->match(
+        [package('mongodb/laravel-mongodb', 'https://github.com/mongodb/laravel-mongodb'), package('laravel/horizon')],
+        [crate('laravel-mongodb', 'https://github.com/lewislewin/laravel-mongodb')],
+        ['exclude' => [], 'packages' => [
+            'mongodb/laravel-mongodb' => ['similar' => ['laravel-mongodb']],
+            'laravel/horizon' => ['similar' => ['missing-crate']],
+        ]],
+    );
+
+    expect($rows[0]['status'])->toBe('alternative')
+        ->and($rows[0]['similar'][0]['name'])->toBe('laravel-mongodb')
+        ->and($rows[1]['status'])->toBe('not-yet');
 });
