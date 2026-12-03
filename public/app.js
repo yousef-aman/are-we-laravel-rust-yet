@@ -43,3 +43,21 @@ switches.forEach((button) => {
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 search.addEventListener('input', filter);
 show(location.hash.slice(1));
+
+const badgePackage = document.getElementById('badge-package');
+const badgeCode = document.getElementById('badge-code');
+const badgePreview = document.getElementById('badge-preview');
+
+function badge() {
+    const site = 'https://yousef-aman.github.io/are-we-laravel-rust-yet/';
+    const url = site + 'badges/' + badgePackage.value + '.svg';
+    badgeCode.textContent = '[![Laravel Rust and Go](' + url + ')](' + site + ')';
+    badgePreview.src = 'badges/' + badgePackage.value + '.svg';
+    badgePreview.alt = 'Badge for ' + badgePackage.value;
+    badgePreview.hidden = false;
+}
+
+if (badgePackage && badgePackage.value) {
+    badgePackage.addEventListener('change', badge);
+    badge();
+}

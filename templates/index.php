@@ -1,4 +1,5 @@
-<?php use App\Feed;
+<?php use App\Badge;
+use App\Feed;
 use App\History;
 use App\Page; ?>
 <!doctype html>
@@ -222,6 +223,21 @@ use App\Page; ?>
             </ul>
         </section>
     <?php endforeach ?>
+
+    <section class="section">
+        <h2>Badge for your README</h2>
+        <p class="note">Maintain one of these packages? Show where it stands. The badge updates with the site.</p>
+        <label for="badge-package">Package</label>
+        <select id="badge-package">
+            <?php foreach ($rows as $row): ?>
+                <?php if (Badge::path($row['package']['name'])): ?>
+                    <option value="<?= $e($row['package']['name']) ?>"><?= $e($row['package']['name']) ?></option>
+                <?php endif ?>
+            <?php endforeach ?>
+        </select>
+        <p><img id="badge-preview" src="" alt="" hidden></p>
+        <pre class="snippet"><code id="badge-code">[![Laravel Rust and Go](https://yousef-aman.github.io/are-we-laravel-rust-yet/badges/vendor/package.svg)](https://yousef-aman.github.io/are-we-laravel-rust-yet/)</code></pre>
+    </section>
 
     <footer>
         <p>Community project, not affiliated with Laravel. Data from Packagist, crates.io and GitHub, refreshed every 6 hours.</p>

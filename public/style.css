@@ -126,6 +126,16 @@ h1 { font-size: 2.4rem; line-height: 1.1; margin: 0; }
 .lang { font-size: .75rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; color: var(--bg); margin-right: 4px; }
 .lang.rust { background: var(--rust); }
 .lang.go { background: var(--go); }
+select, textarea, .section button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    max-width: 100%;
+}
+.snippet { overflow-x: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: .8rem; }
 .key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
 
 .table { overflow-x: auto; }

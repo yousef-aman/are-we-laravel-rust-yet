@@ -288,12 +288,17 @@ it('build writes the history with one point per day', function () {
     exec(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/build.php')." --from={$from} --history={$history} --out={$dir} 2>&1", $output, $code);
     $written = json_decode(file_get_contents("{$dir}/history.json"), true);
     $html = file_get_contents("{$dir}/index.html");
+    $badge = is_file("{$dir}/badges/acme/p1.svg");
+    $feed = is_file("{$dir}/feed.xml");
     exec('rm -rf '.escapeshellarg($dir).' '.escapeshellarg($from).' '.escapeshellarg($history));
 
     expect($code)->toBe(0)
         ->and($written)->toHaveCount(2)
         ->and($written[0]['date'])->toBe('2026-01-01')
-        ->and($html)->toContain('<polyline class="line rust"');
+        ->and($html)->toContain('<polyline class="line rust"')
+        ->toContain('id="badge-package"')
+        ->and($badge)->toBeTrue()
+        ->and($feed)->toBeTrue();
 });
 
 it('porters group by repo owner and count each port once', function () {
