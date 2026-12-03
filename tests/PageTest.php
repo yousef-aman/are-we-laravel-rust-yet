@@ -179,7 +179,7 @@ it('lookup crates count as ports but stay out of the latest list', function () {
     $crates = array_map(fn ($i) => pageCrate("crate-{$i}", '2026-12-01T00:00:00Z'), range(1, 12));
     $modules = array_map(fn ($i) => pageModule("github.com/acme/m{$i}", "https://github.com/acme/m{$i}"), range(1, 3));
     $lookup = [...pageCrate('spatie-image', '2026-12-01T00:00:00Z'), 'repository' => 'https://github.com/spatie/image-rust'];
-    file_put_contents($from, json_encode(['packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => [$lookup]]));
+    file_put_contents($from, json_encode(['packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => ['rust' => [$lookup], 'go' => []]]));
 
     exec(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/build.php')." --from={$from} --out={$dir} 2>&1", $output, $code);
     unlink($from);
@@ -195,7 +195,7 @@ it('lookup crates count as ports but stay out of the latest list', function () {
         ->and($row['rust']['item']['name'])->toBe('spatie-image')
         ->and($latest[0])->not->toContain('spatie-image')
         ->and($html)->toContain('12 crates depend on')
-        ->and($data['lookups'])->toHaveCount(1);
+        ->and($data['lookups']['rust'])->toHaveCount(1);
 });
 
 it('alternatives do not count in the headline', function () use ($updated) {
@@ -212,4 +212,29 @@ it('alternatives do not count in the headline', function () use ($updated) {
         ->toContain('<span class="status alternative">Alternative</span>')
         ->toContain('data-filter="alternative"')
         ->toContain('https://crates.io/crates/laravel-mongodb');
+});
+
+it('mapped go modules stay out of the latest list', function () {
+    $dir = sys_get_temp_dir().'/awlry-'.uniqid();
+    $from = "{$dir}-data.json";
+    $packages = array_map(fn ($i) => ['name' => "acme/p{$i}", 'description' => '', 'downloads' => $i, 'repository' => ''], range(1, 60));
+    $packages[] = ['name' => 'barryvdh/laravel-debugbar', 'description' => '', 'downloads' => 1000, 'repository' => 'https://github.com/fruitcake/laravel-debugbar'];
+    $crates = array_map(fn ($i) => pageCrate("crate-{$i}", '2026-12-01T00:00:00Z'), range(1, 12));
+    $modules = array_map(fn ($i) => pageModule("github.com/acme/m{$i}", "https://github.com/acme/m{$i}"), range(1, 3));
+    $debugbar = pageModule('github.com/barryvdh/go-laravel-debugbar', 'https://github.com/barryvdh/go-laravel-debugbar');
+    file_put_contents($from, json_encode(['packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => ['rust' => [], 'go' => [$debugbar]]]));
+
+    exec(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/build.php')." --from={$from} --out={$dir} 2>&1", $output, $code);
+    unlink($from);
+    $data = json_decode(file_get_contents("{$dir}/data.json"), true);
+    $html = file_get_contents("{$dir}/index.html");
+    preg_match('~<section class="latest" data-lang="go">.*?</section>~s', $html, $latest);
+    exec('rm -rf '.escapeshellarg($dir));
+
+    $row = array_values(array_filter($data['rows'], fn ($row) => $row['package']['name'] === 'barryvdh/laravel-debugbar'))[0];
+
+    expect($code)->toBe(0)
+        ->and($row['go']['status'])->toBe('ported')
+        ->and($latest[0])->not->toContain('go-laravel-debugbar')
+        ->and($html)->toContain('3 Go modules on GitHub require');
 });

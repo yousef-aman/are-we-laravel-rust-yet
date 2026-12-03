@@ -19,7 +19,7 @@ try {
         $data = json_decode(file_get_contents($options['from']), true, flags: JSON_THROW_ON_ERROR);
         ['packages' => $packages, 'crates' => $crates] = $data;
         $modules = $data['modules'] ?? [];
-        $lookups = $data['lookups'] ?? [];
+        $lookups = ['rust' => $data['lookups']['rust'] ?? [], 'go' => $data['lookups']['go'] ?? []];
     } else {
         $http = new Http(getenv('GITHUB_TOKEN') ?: null);
         $mapped = fn (string $language) => array_filter(array_merge(...array_map(
@@ -27,16 +27,23 @@ try {
             array_values($mappings[$language]),
         )));
 
+        // crates and modules named only in mappings (official SDKs, alternatives) feed the matcher, not the latest lists
+        $lookups = ['rust' => [], 'go' => []];
+
         $crates = Crates::dependents($http);
-        $missing = array_values(array_diff($mapped('rust'), array_column($crates, 'name')));
-        $crates = [...$crates, ...Crates::details($http, $missing)];
+        $lookups['rust'] = Crates::details($http, array_values(array_diff($mapped('rust'), array_column($crates, 'name'))));
 
         $modules = GoModules::search($http);
-        $missing = array_diff([...$mappings['go-modules'], ...$mapped('go')], array_column($modules, 'name'));
 
-        foreach (array_unique($missing) as $name) {
+        foreach (array_diff($mappings['go-modules'], array_column($modules, 'name')) as $name) {
             if ($module = GoModules::repo($http, $name)) {
                 $modules[] = $module;
+            }
+        }
+
+        foreach (array_unique(array_diff($mapped('go'), array_column($modules, 'name'))) as $name) {
+            if ($module = GoModules::repo($http, $name)) {
+                $lookups['go'][] = $module;
             }
         }
 
@@ -51,8 +58,9 @@ try {
 
         usort($packages, fn (array $a, array $b) => $b['downloads'] <=> $a['downloads']);
 
-        // same-author ports that skip laravel-rust (spatie-image) only feed the matcher, not the latest list
-        $lookups = Crates::details($http, array_values(array_diff(Crates::names($packages), array_column($crates, 'name'))));
+        // same-author ports that skip laravel-rust (spatie-image) only feed the matcher, too
+        $known = [...array_column($crates, 'name'), ...array_column($lookups['rust'], 'name')];
+        $lookups['rust'] = [...$lookups['rust'], ...Crates::details($http, array_values(array_diff(Crates::names($packages), $known)))];
     }
 
     if (count($packages) < 50 || count($crates) < 10 || count($modules) < 3) {
@@ -61,7 +69,7 @@ try {
 
     $updated = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     $sources = ['rust' => $crates, 'go' => $modules];
-    $rows = $matcher->compare($packages, [...$sources, 'rust' => [...$crates, ...$lookups]], $mappings);
+    $rows = $matcher->compare($packages, ['rust' => [...$crates, ...$lookups['rust']], 'go' => [...$modules, ...$lookups['go']]], $mappings);
     $html = (new Page)->render($rows, $sources, $updated);
 } catch (Throwable $e) {
     fwrite(STDERR, $e->getMessage().PHP_EOL);
