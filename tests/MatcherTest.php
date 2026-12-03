@@ -408,6 +408,12 @@ it('port of inside other words does not count', function () use ($noMappings) {
         ],
         $noMappings,
     );
+    $curly = (new Matcher)->match(
+        [package('laravel/sanctum', 'https://github.com/laravel/sanctum')],
+        [crate('h', 'https://github.com/x/h', '0.1.0', 'This isn’t a port of laravel/sanctum.')],
+        $noMappings,
+    );
 
-    expect(array_column($rows, 'status'))->toBe(['not-yet', 'not-yet', 'not-yet', 'not-yet', 'not-yet', 'not-yet']);
+    expect(array_column($rows, 'status'))->toBe(['not-yet', 'not-yet', 'not-yet', 'not-yet', 'not-yet', 'not-yet'])
+        ->and($curly[0]['status'])->toBe('not-yet');
 });

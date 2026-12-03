@@ -139,7 +139,7 @@ final class Matcher
     private function portOf(array $item, array $package): bool
     {
         $name = strtolower($package['name']);
-        $text = preg_replace("~\\b(?:not|isn['’]t|is not)\\s+(?:an?\\s+)?(?:direct\\s+|full\\s+)?port of~", 'negated', strtolower($item['description']));
+        $text = preg_replace("~\\b(?:not|isn(?:'|’)t|is not)\\s+(?:an?\\s+)?(?:direct\\s+|full\\s+)?port of~", 'negated', strtolower($item['description']));
 
         // "a port of spatie/laravel-data" or "a port of Laravel Excel (maatwebsite/excel)"
         $composer = '~\bport of (?:the )?(?:[^.()]{0,40}\()?'.preg_quote($name, '~').'(?![\w/-])~';
