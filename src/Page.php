@@ -8,10 +8,13 @@ final class Page
 {
     public const STATUSES = [
         'ported' => 'Ported',
+        'community' => 'Community',
         'built-in' => 'Built in',
         'announced' => 'Announced',
         'not-yet' => 'Not yet',
     ];
+
+    public const COVERED = ['ported', 'community', 'built-in'];
 
     public const LANGUAGES = [
         'rust' => [
@@ -43,7 +46,7 @@ final class Page
         foreach (array_keys(self::LANGUAGES) as $language) {
             $covered[$language] = count(array_filter(
                 $top,
-                fn (array $row) => in_array($row[$language]['status'], ['ported', 'built-in'], true),
+                fn (array $row) => in_array($row[$language]['status'], self::COVERED, true),
             ));
             $counts[$language] = array_count_values(array_column(array_column($rows, $language), 'status'));
             $sources[$language] ??= [];

@@ -152,3 +152,21 @@ it('build rejects data without modules', function () {
         ->and(implode("\n", $output))->toContain('Not enough data')->toContain('0 modules')
         ->and(is_dir($dir))->toBeFalse();
 });
+
+it('headline counts community ports', function () use ($updated) {
+    $port = [...pageCrate('laravel-sanctum', '2026-12-01T00:00:00Z'), 'publisher' => 'Energon7'];
+
+    $html = (new Page)->render([row('laravel/sanctum', 'community', $port), row('laravel/horizon', 'not-yet')], ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('1 of the top 100</strong> Laravel packages have a Rust version');
+});
+
+it('community cell names the author', function () use ($updated) {
+    $port = [...pageCrate('laravel-sanctum', '2026-12-01T00:00:00Z'), 'publisher' => 'Energon7'];
+
+    $html = (new Page)->render([row('laravel/sanctum', 'community', $port)], ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('<span class="status community">Community</span>')
+        ->toContain('by Energon7')
+        ->toContain('data-filter="community"');
+});

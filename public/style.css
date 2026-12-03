@@ -5,6 +5,7 @@
     --line: #e7e7ec;
     --link: #c2410c;
     --ported: #15803d;
+    --community: #0f766e;
     --built-in: #1d4ed8;
     --announced: #a16207;
     --not-yet: #8b8b96;
@@ -18,6 +19,7 @@
         --line: #2a2a31;
         --link: #fb923c;
         --ported: #4ade80;
+        --community: #5eead4;
         --built-in: #93b4fd;
         --announced: #facc15;
         --not-yet: #7c7c88;
@@ -94,6 +96,7 @@ th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align
 .status { display: block; font-size: .8rem; font-weight: 600; white-space: nowrap; }
 html[data-language="rust"] th.col-rust, html[data-language="go"] th.col-go { color: var(--fg); font-weight: 700; }
 .status.ported { color: var(--ported); }
+.status.community { color: var(--community); }
 .status.built-in { color: var(--built-in); }
 .status.announced { color: var(--announced); }
 .status.not-yet { color: var(--not-yet); }

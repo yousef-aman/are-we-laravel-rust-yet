@@ -80,6 +80,9 @@
                                 <?php if ($item['version']): ?>
                                     <span class="version"><?= $e($item['version']) ?></span>
                                 <?php endif ?>
+                                <?php if ($cell['status'] === 'community' && $item['publisher']): ?>
+                                    <span class="by">by <?= $e($item['publisher']) ?></span>
+                                <?php endif ?>
                             <?php elseif ($cell['docs']): ?>
                                 <a href="<?= $info['docs'].$e($cell['docs']) ?>">docs/<?= $e($cell['docs']) ?></a>
                             <?php endif ?>
