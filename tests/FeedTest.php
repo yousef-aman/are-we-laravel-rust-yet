@@ -53,3 +53,12 @@ it('atom escapes and lists entries', function () use ($now) {
         ->and(substr_count($xml, '<entry>'))->toBe(1)
         ->and(simplexml_load_string($xml))->not->toBeFalse();
 });
+
+it('atom drops control characters that would break the xml', function () use ($now) {
+    $port = [...feedPort('a-b', '2026-12-03T10:00:00Z'), 'description' => "bell\x07 and\x1b escape"];
+
+    $xml = Feed::atom(Feed::recent([feedRow('a/b', 'rust', 'ported', $port)], $now, 7), $now);
+
+    expect(simplexml_load_string($xml))->not->toBeFalse()
+        ->and($xml)->toContain('bell and escape');
+});

@@ -34,7 +34,8 @@ final class Feed
 
     public static function atom(array $entries, DateTimeImmutable $updated): string
     {
-        $x = fn (string $text) => htmlspecialchars($text, ENT_XML1 | ENT_QUOTES);
+        // XML 1.0 has no place for control characters, and one of them would break the whole feed
+        $x = fn (string $text) => htmlspecialchars(preg_replace('~[\x00-\x08\x0B\x0C\x0E-\x1F]~', '', $text), ENT_XML1 | ENT_QUOTES);
         $xml = '<?xml version="1.0" encoding="utf-8"?>'."\n".'<feed xmlns="http://www.w3.org/2005/Atom">'."\n"
             .'<title>Are we Laravel Rust yet? New ports</title>'."\n"
             .'<link href="'.self::SITE.'"/>'."\n"

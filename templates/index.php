@@ -165,10 +165,10 @@ use App\Page; ?>
 
     <section class="section">
         <h2>New this week</h2>
-        <p class="note">Ports published in the last 7 days. Follow them with the <a href="feed.xml">Atom feed</a>.</p>
+        <p class="note">Ports published in the 7 days before <?= $updated->format('M j') ?>. Follow them with the <a href="feed.xml">Atom feed</a>.</p>
         <?php if ($recent = Feed::recent($rows, $updated, 7)): ?>
             <ul class="recent">
-                <?php foreach ($recent as $entry): ?>
+                <?php foreach (array_slice($recent, 0, 12) as $entry): ?>
                     <li>
                         <span class="lang <?= $entry['language'] ?>"><?= Page::LANGUAGES[$entry['language']]['label'] ?></span>
                         <a href="<?= $e(Page::link($entry['language'], $entry['item'])) ?>"><?= $e(Page::name($entry['item'])) ?></a>
@@ -178,8 +178,11 @@ use App\Page; ?>
                     </li>
                 <?php endforeach ?>
             </ul>
+            <?php if (count($recent) > 12): ?>
+                <p class="note"><?= count($recent) - 12 ?> more in the <a href="feed.xml">Atom feed</a>.</p>
+            <?php endif ?>
         <?php else: ?>
-            <p>No new ports in the last 7 days.</p>
+            <p>No new ports in those 7 days.</p>
         <?php endif ?>
     </section>
 

@@ -287,6 +287,7 @@ it('build writes the history with one point per day', function () {
 
     exec(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/build.php')." --from={$from} --history={$history} --out={$dir} 2>&1", $output, $code);
     $written = json_decode(file_get_contents("{$dir}/history.json"), true);
+    $data = json_decode(file_get_contents("{$dir}/data.json"), true);
     $html = file_get_contents("{$dir}/index.html");
     $badge = is_file("{$dir}/badges/acme/p1.svg");
     $feed = is_file("{$dir}/feed.xml");
@@ -295,6 +296,7 @@ it('build writes the history with one point per day', function () {
     expect($code)->toBe(0)
         ->and($written)->toHaveCount(2)
         ->and($written[0]['date'])->toBe('2026-01-01')
+        ->and($data['history'])->toBe($written)
         ->and($html)->toContain('<polyline class="line rust"')
         ->toContain('id="badge-package"')
         ->and($badge)->toBeTrue()
@@ -349,6 +351,18 @@ it('page lists new ports and links the feed', function () use ($updated) {
     expect($html)->toContain('<link rel="alternate" type="application/atom+xml"')
         ->toContain('New this week')
         ->toContain('fresh-crate');
+});
+
+it('page lists at most twelve new ports and sends the rest to the feed', function () use ($updated) {
+    $rows = array_map(fn ($i) => row("a/p{$i}", 'ported', pageCrate("crate-{$i}", '2026-12-01T'.sprintf('%02d', $i).':00:00Z')), range(1, 15));
+
+    $html = (new Page)->render($rows, ['rust' => [], 'go' => []], $updated);
+    $recent = substr($html, strpos($html, 'class="recent"'), strpos($html, 'Most wanted') - strpos($html, 'class="recent"'));
+
+    expect(substr_count($recent, '<li>'))->toBe(12)
+        ->and($recent)->toContain('crate-15')->not->toContain('crate-3<')
+        ->toContain('3 more in the <a href="feed.xml">Atom feed</a>')
+        ->and($html)->toContain('in the 7 days before Dec 2');
 });
 
 it('status map lists both statuses per package', function () {
