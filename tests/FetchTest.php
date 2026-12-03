@@ -273,5 +273,6 @@ it('crate names from packages', function () {
         ['name' => 'spatie/image'],
         ['name' => 'Spatie/Laravel-Data'],
         ['name' => 'spatie/image'],
-    ]))->toBe(['spatie-image', 'spatie-laravel-data']);
+        ['name' => 'spatie/laravel-ray'],
+    ]))->toBe(['spatie-image', 'spatie-laravel-data', 'spatie-data', 'spatie-laravel-ray', 'spatie-ray']);
 });

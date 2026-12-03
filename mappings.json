@@ -1,7 +1,23 @@
 {
     "include": [
         "livewire/livewire",
-        "filament/filament"
+        "filament/filament",
+        "laravel/prompts",
+        "laravel/boost",
+        "spatie/temporary-directory",
+        "spatie/image-optimizer",
+        "spatie/image",
+        "spatie/laravel-ray",
+        "spatie/db-dumper",
+        "spatie/robots-txt",
+        "spatie/crawler",
+        "staudenmeir/eloquent-has-many-deep",
+        "spatie/simple-excel",
+        "intervention/image-laravel",
+        "spatie/schema-org",
+        "spatie/laravel-schemaless-attributes",
+        "spatie/laravel-settings",
+        "spatie/laravel-model-states"
     ],
     "go-modules": [
         "github.com/tighten/ziggy-go",
@@ -24,7 +40,6 @@
         "larastan/larastan",
         "laravel-shift/blueprint",
         "laravel/agent-detector",
-        "laravel/boost",
         "laravel/breeze",
         "laravel/browser-kit-testing",
         "laravel/dusk",
@@ -140,12 +155,14 @@
         "barryvdh/laravel-debugbar": {
             "similar": [
                 "laravel-rust-lens"
-            ]
+            ],
+            "port": "laravel-debugbar"
         },
         "fruitcake/laravel-debugbar": {
             "similar": [
                 "laravel-rust-lens"
-            ]
+            ],
+            "port": "laravel-debugbar"
         },
         "itsgoingd/clockwork": {
             "similar": [
@@ -222,7 +239,10 @@
             "similar": [
                 "spatie-laravel-pdf",
                 "typst-laravel"
-            ]
+            ],
+            "port": "laravel-pdf",
+            "status": "community",
+            "note": "Follows the laravel-dompdf API."
         },
         "barryvdh/laravel-snappy": {
             "similar": [
@@ -254,6 +274,66 @@
             "similar": [
                 "laravel-rust-disposable-email"
             ]
+        },
+        "laravel/prompts": {
+            "status": "built-in",
+            "docs": "console"
+        },
+        "laravel/boost": {
+            "status": "built-in",
+            "docs": "development",
+            "note": "New apps ship agent instructions, skills and version-matched docs."
+        },
+        "resend/resend-laravel": {
+            "status": "built-in",
+            "docs": "mail"
+        },
+        "open-telemetry/opentelemetry-auto-laravel": {
+            "status": "built-in",
+            "docs": "tracing"
+        },
+        "shiftonelabs/laravel-sqs-fifo-queue": {
+            "status": "built-in",
+            "docs": "queues"
+        },
+        "spatie/laravel-slack-alerts": {
+            "status": "built-in",
+            "docs": "slack"
+        },
+        "artesaos/seotools": {
+            "status": "built-in",
+            "docs": "head"
+        },
+        "socialiteproviders/manager": {
+            "status": "built-in",
+            "docs": "social-login",
+            "note": "Extra OAuth providers can be registered next to the built-in ones."
+        },
+        "laravel/cashier": {
+            "port": "laravel-cashier",
+            "status": "community"
+        },
+        "lab404/laravel-impersonate": {
+            "port": "laravel-impersonate",
+            "status": "community"
+        },
+        "php-open-source-saver/jwt-auth": {
+            "port": "laravel-jwt-auth",
+            "status": "community",
+            "note": "A port of tymon/jwt-auth, which this package forks."
+        },
+        "laravel-notification-channels/twilio": {
+            "port": "laravel-notification-channels",
+            "status": "community"
+        },
+        "laravel-lang/lang": {
+            "port": "laravel-lang",
+            "status": "community"
+        },
+        "vinkla/hashids": {
+            "port": "laravel-hashids",
+            "status": "community",
+            "note": "Produces ids compatible with vinkla/hashids."
         }
     },
     "go": {
@@ -324,6 +404,54 @@
         },
         "fruitcake/laravel-debugbar": {
             "port": "github.com/barryvdh/go-laravel-debugbar"
+        },
+        "laravel/prompts": {
+            "status": "built-in",
+            "docs": "console"
+        },
+        "laravel/boost": {
+            "status": "built-in",
+            "docs": "development",
+            "note": "New apps ship agent instructions, skills and version-matched docs."
+        },
+        "resend/resend-laravel": {
+            "status": "built-in",
+            "docs": "mail"
+        },
+        "open-telemetry/opentelemetry-auto-laravel": {
+            "status": "built-in",
+            "docs": "tracing"
+        },
+        "shiftonelabs/laravel-sqs-fifo-queue": {
+            "status": "built-in",
+            "docs": "queues"
+        },
+        "spatie/laravel-slack-alerts": {
+            "status": "built-in",
+            "docs": "slack"
+        },
+        "artesaos/seotools": {
+            "status": "built-in",
+            "docs": "head"
+        },
+        "socialiteproviders/manager": {
+            "status": "built-in",
+            "docs": "social-login",
+            "note": "Extra OAuth providers can be registered next to the built-in ones."
+        },
+        "spatie/laravel-package-tools": {
+            "status": "built-in",
+            "docs": "packages"
+        },
+        "spatie/laravel-data": {
+            "status": "built-in",
+            "docs": "validation",
+            "note": "Typed request structs with validation rules."
+        },
+        "spatie/laravel-schemaless-attributes": {
+            "status": "built-in",
+            "docs": "models",
+            "note": "JSON columns with arrow notation."
         }
     }
 }

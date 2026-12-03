@@ -328,3 +328,13 @@ it('composer name in brackets counts', function () use ($noMappings) {
 
     expect($rows[0]['status'])->toBe('community');
 });
+
+it('strips a rust- prefix', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('acme/laravel-thing', 'https://github.com/acme/laravel-thing')],
+        [crate('laravel-thing', 'https://github.com/acme/rust-laravel-thing')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('ported');
+});

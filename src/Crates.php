@@ -33,10 +33,16 @@ final class Crates
 
     public static function names(array $packages): array
     {
-        return array_values(array_unique(array_map(
-            fn (array $package) => str_replace('/', '-', strtolower($package['name'])),
-            $packages,
-        )));
+        $names = [];
+
+        foreach ($packages as $package) {
+            [$vendor, $name] = explode('/', strtolower($package['name'])) + [1 => ''];
+            // spatie/laravel-ray ships as spatie-ray
+            $names[] = "{$vendor}-{$name}";
+            $names[] = $vendor.'-'.preg_replace(['~^laravel-~', '~-laravel$~'], '', $name);
+        }
+
+        return array_values(array_unique($names));
     }
 
     public static function details(Http $http, array $names): array
