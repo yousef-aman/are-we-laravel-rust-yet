@@ -222,7 +222,8 @@
         },
         "mcamara/laravel-localization": {
             "similar": [
-                "laravel-localization"
+                "laravel-localization",
+                "laralang"
             ]
         },
         "maatwebsite/excel": {
@@ -232,7 +233,8 @@
         },
         "rap2hpoutre/fast-excel": {
             "similar": [
-                "kolay-xlsx-stream-laravel"
+                "kolay-xlsx-stream-laravel",
+                "spatie-simple-excel"
             ]
         },
         "barryvdh/laravel-dompdf": {
@@ -257,12 +259,14 @@
         },
         "stevebauman/purify": {
             "similar": [
-                "laravel-xss-protection"
+                "laravel-xss-protection",
+                "laravel-purifier"
             ]
         },
         "mews/purifier": {
             "similar": [
-                "laravel-xss-protection"
+                "laravel-xss-protection",
+                "laravel-purifier"
             ]
         },
         "astrotomic/laravel-translatable": {
@@ -334,6 +338,60 @@
             "port": "laravel-hashids",
             "status": "community",
             "note": "Produces ids compatible with vinkla/hashids."
+        },
+        "sentry/sentry-laravel": {
+            "port": "sentry",
+            "note": "Sentry's official Rust SDK. The logging docs show how to connect it."
+        },
+        "laravel/pail": {
+            "status": "built-in",
+            "docs": "logging",
+            "note": "Logs go to the terminal in a readable format while laravel dev runs."
+        },
+        "laravel/wayfinder": {
+            "similar": [
+                "laravel-rust-typegen"
+            ]
+        },
+        "simplesoftwareio/simple-qrcode": {
+            "similar": [
+                "laravel-qrcode"
+            ]
+        },
+        "torann/geoip": {
+            "similar": [
+                "laravel-geoip"
+            ]
+        },
+        "stevebauman/location": {
+            "similar": [
+                "laravel-geoip"
+            ]
+        },
+        "diglactic/laravel-breadcrumbs": {
+            "similar": [
+                "laravel-breadcrumbs"
+            ]
+        },
+        "s-ichikawa/laravel-sendgrid-driver": {
+            "similar": [
+                "laravel-sendgrid"
+            ]
+        },
+        "anhskohbo/no-captcha": {
+            "similar": [
+                "laravel-captcha"
+            ]
+        },
+        "kalnoy/nestedset": {
+            "similar": [
+                "laravel-nestedset"
+            ]
+        },
+        "prism-php/prism": {
+            "similar": [
+                "laravel-ai"
+            ]
         }
     },
     "go": {
@@ -452,6 +510,63 @@
             "status": "built-in",
             "docs": "models",
             "note": "JSON columns with arrow notation."
+        },
+        "sentry/sentry-laravel": {
+            "port": "github.com/getsentry/sentry-go",
+            "note": "Sentry's official Go SDK. The logging docs show how to connect it."
+        },
+        "bugsnag/bugsnag-laravel": {
+            "port": "github.com/bugsnag/bugsnag-go/v2",
+            "note": "Bugsnag's official Go SDK."
+        },
+        "rollbar/rollbar-laravel": {
+            "port": "github.com/rollbar/rollbar-go",
+            "note": "Rollbar's official Go SDK."
+        },
+        "laravel/pail": {
+            "status": "built-in",
+            "docs": "logging",
+            "note": "Logs go to the terminal in a readable format while laravel dev runs."
+        },
+        "spatie/laravel-sluggable": {
+            "similar": [
+                "github.com/ozkanozcan/ozsuite-go/laravelgo/slug"
+            ]
+        },
+        "cviebrock/eloquent-sluggable": {
+            "similar": [
+                "github.com/ozkanozcan/ozsuite-go/laravelgo/slug"
+            ]
+        },
+        "diglactic/laravel-breadcrumbs": {
+            "similar": [
+                "github.com/ozkanozcan/ozsuite-go/laravelgo/breadcrumbs"
+            ]
+        },
+        "vinkla/hashids": {
+            "similar": [
+                "github.com/ozkanozcan/ozsuite-go/laravelgo/hashids"
+            ]
+        },
+        "laravel-notification-channels/twilio": {
+            "similar": [
+                "github.com/ozkanozcan/ozsuite-go/laravelgo/twilio"
+            ]
+        },
+        "s-ichikawa/laravel-sendgrid-driver": {
+            "similar": [
+                "github.com/ozkanozcan/ozsuite-go/laravelgo/sendgrid"
+            ]
+        },
+        "anhskohbo/no-captcha": {
+            "similar": [
+                "github.com/ozkanozcan/ozsuite-go/laravelgo/captcha"
+            ]
+        },
+        "spatie/laravel-missing-page-redirector": {
+            "similar": [
+                "github.com/ozkanozcan/ozsuite-go/laravelgo/redirects"
+            ]
         }
     }
 }
