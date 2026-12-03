@@ -295,3 +295,43 @@ it('build writes the history with one point per day', function () {
         ->and($written[0]['date'])->toBe('2026-01-01')
         ->and($html)->toContain('<polyline class="line rust"');
 });
+
+it('porters group by repo owner and count each port once', function () {
+    $spatieRust = [...pageCrate('spatie-laravel-permission', '2026-12-01T00:00:00Z'), 'repository' => 'https://github.com/spatie/laravel-permission-rust', 'publisher' => 'freekmurze'];
+    $spatieGo = pageModule('github.com/spatie/laravel-permission-go', 'https://github.com/Spatie/laravel-permission-go');
+    $debugbar = [...pageCrate('laravel-debugbar', '2026-12-01T00:00:00Z'), 'repository' => 'https://github.com/barryvdh/rust-laravel-debugbar'];
+    $community = [...pageCrate('laravel-sanctum', '2026-12-01T00:00:00Z'), 'repository' => '', 'publisher' => 'Energon7'];
+    $rows = [
+        row('spatie/laravel-permission', 'ported', $spatieRust, null, cell('ported', $spatieGo)),
+        row('barryvdh/laravel-debugbar', 'ported', $debugbar),
+        row('fruitcake/laravel-debugbar', 'ported', $debugbar),
+        row('laravel/sanctum', 'community', $community),
+        row('laravel/socialite', 'built-in', null, 'social-login'),
+    ];
+
+    expect(Page::porters($rows))->toBe([
+        ['owner' => 'spatie', 'rust' => 1, 'go' => 1, 'total' => 2],
+        ['owner' => 'barryvdh', 'rust' => 1, 'go' => 0, 'total' => 1],
+        ['owner' => 'energon7', 'rust' => 1, 'go' => 0, 'total' => 1],
+    ]);
+});
+
+it('wanted lists packages nobody covers', function () {
+    $unlisted = row('z/unlisted', 'not-yet');
+    $unlisted['package']['listed'] = false;
+    $rows = [
+        row('a/covered', 'ported', pageCrate('a-covered', '2026-12-01T00:00:00Z')),
+        row('b/go-only', 'not-yet', null, null, cell('ported', pageModule('github.com/b/go-only-go', 'https://github.com/b/go-only-go'))),
+        row('c/nobody', 'alternative'),
+        $unlisted,
+        row('d/nobody', 'announced', null, null, cell('not-yet')),
+    ];
+
+    expect(array_column(array_column(Page::wanted($rows), 'package'), 'name'))->toBe(['c/nobody', 'd/nobody']);
+});
+
+it('page lists porters and most wanted', function () use ($updated) {
+    $html = (new Page)->render([row('c/nobody', 'not-yet')], ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('Most wanted')->toContain('Top porters')->toContain('c/nobody');
+});

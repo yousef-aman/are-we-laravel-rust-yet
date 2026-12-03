@@ -88,6 +88,52 @@ final class Page
         return $stats;
     }
 
+    public static function porters(array $rows, int $limit = 10): array
+    {
+        $ports = [];
+
+        foreach ($rows as $row) {
+            foreach (array_keys(self::LANGUAGES) as $language) {
+                $item = $row[$language]['item'];
+
+                if ($item && in_array($row[$language]['status'], ['ported', 'community'], true)) {
+                    $owner = preg_match('~github\.com/([^/]+)/~i', $item['repository'], $m) ? $m[1] : $item['publisher'];
+                    // one crate can cover two packages (debugbar), so count each port once
+                    $ports[strtolower($owner)][$language][$item['name']] = true;
+                }
+            }
+        }
+
+        $porters = [];
+
+        foreach (array_filter($ports, fn ($_, $owner) => $owner !== '', ARRAY_FILTER_USE_BOTH) as $owner => $languages) {
+            $rust = count($languages['rust'] ?? []);
+            $go = count($languages['go'] ?? []);
+            $porters[] = ['owner' => (string) $owner, 'rust' => $rust, 'go' => $go, 'total' => $rust + $go];
+        }
+
+        usort($porters, fn (array $a, array $b) => [$b['total'], $a['owner']] <=> [$a['total'], $b['owner']]);
+
+        return array_slice($porters, 0, $limit);
+    }
+
+    public static function wanted(array $rows, int $limit = 10): array
+    {
+        $wanted = array_filter($rows, function (array $row) {
+            foreach (array_keys(self::LANGUAGES) as $language) {
+                if (in_array($row[$language]['status'], self::COVERED, true)) {
+                    return false;
+                }
+            }
+
+            return $row['package']['listed'] ?? true;
+        });
+
+        usort($wanted, fn (array $a, array $b) => $b['package']['downloads'] <=> $a['package']['downloads']);
+
+        return array_slice($wanted, 0, $limit);
+    }
+
     public static function width(int $count, int $total): string
     {
         return $total ? rtrim(rtrim(number_format($count / $total * 100, 1, '.', ''), '0'), '.') : '0';

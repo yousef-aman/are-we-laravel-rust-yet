@@ -151,6 +151,32 @@ use App\Page; ?>
         </table>
     </div>
 
+    <section class="section">
+        <h2>Most wanted</h2>
+        <p class="note">The most downloaded Laravel packages with no Rust or Go version yet. Up for grabs.</p>
+        <ol class="ranked">
+            <?php foreach (Page::wanted($rows) as $row): ?>
+                <li>
+                    <a href="https://packagist.org/packages/<?= $e($row['package']['name']) ?>"><?= $e($row['package']['name']) ?></a>
+                    <span class="version"><?= Page::short($row['package']['downloads']) ?> downloads</span>
+                </li>
+            <?php endforeach ?>
+        </ol>
+    </section>
+
+    <section class="section">
+        <h2>Top porters</h2>
+        <p class="note">GitHub accounts behind the most Rust and Go ports of these packages, including community ports.</p>
+        <ol class="ranked">
+            <?php foreach (Page::porters($rows) as $porter): ?>
+                <li>
+                    <a href="https://github.com/<?= $e($porter['owner']) ?>"><?= $e($porter['owner']) ?></a>
+                    <span class="version"><?= $porter['total'] ?> ports (Rust <?= $porter['rust'] ?>, Go <?= $porter['go'] ?>)</span>
+                </li>
+            <?php endforeach ?>
+        </ol>
+    </section>
+
     <?php foreach (Page::LANGUAGES as $language => $info): ?>
         <section class="latest" data-lang="<?= $language ?>">
             <h2><?= $info['latest'] ?></h2>
