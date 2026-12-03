@@ -47,7 +47,7 @@ final class Page
         ],
     ];
 
-    public function render(array $rows, array $sources, DateTimeImmutable $updated): string
+    public function render(array $rows, array $sources, DateTimeImmutable $updated, array $history = []): string
     {
         $stats = self::stats($rows);
         $covered = array_map(fn (array $stat) => $stat['covered'], $stats);

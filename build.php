@@ -4,12 +4,13 @@ require __DIR__.'/vendor/autoload.php';
 
 use App\Crates;
 use App\GoModules;
+use App\History;
 use App\Http;
 use App\Matcher;
 use App\Packagist;
 use App\Page;
 
-$options = getopt('', ['from:', 'out:']);
+$options = getopt('', ['from:', 'out:', 'history:']);
 $out = $options['out'] ?? __DIR__.'/dist';
 $mappings = json_decode(file_get_contents(__DIR__.'/mappings.json'), true, flags: JSON_THROW_ON_ERROR);
 $matcher = new Matcher;
@@ -20,8 +21,10 @@ try {
         ['packages' => $packages, 'crates' => $crates] = $data;
         $modules = $data['modules'] ?? [];
         $lookups = ['rust' => $data['lookups']['rust'] ?? [], 'go' => $data['lookups']['go'] ?? []];
+        $history = isset($options['history']) ? json_decode(file_get_contents($options['history']), true, flags: JSON_THROW_ON_ERROR) : [];
     } else {
         $http = new Http(getenv('GITHUB_TOKEN') ?: null);
+        $history = History::fetch($http, History::URL);
         $mapped = fn (string $language) => array_filter(array_merge(...array_map(
             fn (array $mapping) => [$mapping['port'] ?? null, ...($mapping['similar'] ?? [])],
             array_values($mappings[$language]),
@@ -78,7 +81,9 @@ try {
     $updated = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     $sources = ['rust' => $crates, 'go' => $modules];
     $rows = $matcher->compare($packages, ['rust' => [...$crates, ...$lookups['rust']], 'go' => [...$modules, ...$lookups['go']]], $mappings);
-    $html = (new Page)->render($rows, $sources, $updated);
+    $stats = Page::stats($rows);
+    $history = History::merge($history, $updated->format('Y-m-d'), ['rust' => $stats['rust']['percent'], 'go' => $stats['go']['percent']]);
+    $html = (new Page)->render($rows, $sources, $updated, $history);
 } catch (Throwable $e) {
     fwrite(STDERR, $e->getMessage().PHP_EOL);
     exit(1);
@@ -86,6 +91,7 @@ try {
 
 @mkdir($out, recursive: true);
 file_put_contents("{$out}/index.html", $html);
+file_put_contents("{$out}/history.json", json_encode($history, JSON_PRETTY_PRINT));
 file_put_contents("{$out}/data.json", json_encode(
     ['updated' => $updated->format(DATE_ATOM), 'packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => $lookups, 'rows' => $rows],
     JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,

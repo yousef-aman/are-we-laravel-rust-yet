@@ -274,3 +274,24 @@ it('page shows coverage cards', function () use ($updated) {
         ->toContain('3 of 4 covered')
         ->toContain('<span class="seg ported" style="width:25%"');
 });
+
+it('build writes the history with one point per day', function () {
+    $dir = sys_get_temp_dir().'/awlry-'.uniqid();
+    $from = "{$dir}-data.json";
+    $history = "{$dir}-history.json";
+    $packages = array_map(fn ($i) => ['name' => "acme/p{$i}", 'description' => '', 'downloads' => $i, 'repository' => ''], range(1, 60));
+    $crates = array_map(fn ($i) => pageCrate("crate-{$i}", '2026-12-01T00:00:00Z'), range(1, 12));
+    $modules = array_map(fn ($i) => pageModule("github.com/acme/m{$i}", "https://github.com/acme/m{$i}"), range(1, 3));
+    file_put_contents($from, json_encode(['packages' => $packages, 'crates' => $crates, 'modules' => $modules]));
+    file_put_contents($history, json_encode([['date' => '2026-01-01', 'rust' => 1, 'go' => 2]]));
+
+    exec(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/build.php')." --from={$from} --history={$history} --out={$dir} 2>&1", $output, $code);
+    $written = json_decode(file_get_contents("{$dir}/history.json"), true);
+    $html = file_get_contents("{$dir}/index.html");
+    exec('rm -rf '.escapeshellarg($dir).' '.escapeshellarg($from).' '.escapeshellarg($history));
+
+    expect($code)->toBe(0)
+        ->and($written)->toHaveCount(2)
+        ->and($written[0]['date'])->toBe('2026-01-01')
+        ->and($html)->toContain('<polyline class="line rust"');
+});

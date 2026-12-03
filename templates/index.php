@@ -1,4 +1,5 @@
-<?php use App\Page; ?>
+<?php use App\History;
+use App\Page; ?>
 <!doctype html>
 <html lang="en" data-language="rust">
 <head>
@@ -70,6 +71,16 @@
         </tbody>
     </table>
     <p class="note">Counts are for the top 100 Laravel packages by downloads.</p>
+
+    <section class="progress">
+        <h2>Progress</h2>
+        <?php if ($chart = History::svg($history)): ?>
+            <p class="note"><span class="key rust">Rust</span> <span class="key go">Go</span> Share of the top 100 covered, one point per day.</p>
+            <?= $chart ?>
+        <?php else: ?>
+            <p class="note">Tracking since <?= $e((new DateTimeImmutable($history[0]['date'] ?? $updated->format('Y-m-d')))->format('M j, Y')) ?>. The chart appears after the next daily update.</p>
+        <?php endif ?>
+    </section>
 
     <div class="filters">
         <input id="search" type="search" placeholder="Search packages, crates or modules" aria-label="Search">

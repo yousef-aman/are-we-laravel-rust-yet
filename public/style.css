@@ -9,6 +9,8 @@
     --built-in: #1d4ed8;
     --announced: #a16207;
     --alternative: #7c3aed;
+    --rust: #c2410c;
+    --go: #0891b2;
     --not-yet: #8b8b96;
 }
 
@@ -24,6 +26,8 @@
         --built-in: #93b4fd;
         --announced: #facc15;
         --alternative: #c4b5fd;
+        --rust: #fb923c;
+        --go: #22d3ee;
         --not-yet: #7c7c88;
     }
 }
@@ -102,6 +106,20 @@ h1 { font-size: 2.4rem; line-height: 1.1; margin: 0; }
 .breakdown { margin-top: 8px; }
 .breakdown .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .note { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+
+.progress, .section { margin-top: 48px; }
+.progress h2, .section h2 { margin-bottom: 0; }
+.chart { width: 100%; height: auto; margin-top: 12px; }
+.chart .grid { stroke: var(--line); }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .line { fill: none; stroke-width: 2.5; }
+.chart .line.rust, .key.rust::before { stroke: var(--rust); background: var(--rust); }
+.chart .line.go, .key.go::before { stroke: var(--go); background: var(--go); }
+.chart .label { font-size: 12px; font-weight: 600; }
+.chart .label.rust { fill: var(--rust); }
+.chart .label.go { fill: var(--go); }
+.key { font-weight: 600; margin-right: 8px; }
+.key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
 
 .table { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
