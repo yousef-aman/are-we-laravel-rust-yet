@@ -31,6 +31,14 @@ final class Crates
         );
     }
 
+    public static function names(array $packages): array
+    {
+        return array_values(array_unique(array_map(
+            fn (array $package) => str_replace('/', '-', strtolower($package['name'])),
+            $packages,
+        )));
+    }
+
     public static function details(Http $http, array $names): array
     {
         $crates = [];

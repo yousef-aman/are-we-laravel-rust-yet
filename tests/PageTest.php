@@ -170,3 +170,30 @@ it('community cell names the author', function () use ($updated) {
         ->toContain('by Energon7')
         ->toContain('data-filter="community"');
 });
+
+it('lookup crates count as ports but stay out of the latest list', function () {
+    $dir = sys_get_temp_dir().'/awlry-'.uniqid();
+    $from = "{$dir}-data.json";
+    $packages = array_map(fn ($i) => ['name' => "acme/p{$i}", 'description' => '', 'downloads' => $i, 'repository' => ''], range(1, 60));
+    $packages[] = ['name' => 'spatie/image', 'description' => '', 'downloads' => 1000, 'repository' => 'https://github.com/spatie/image'];
+    $crates = array_map(fn ($i) => pageCrate("crate-{$i}", '2026-12-01T00:00:00Z'), range(1, 12));
+    $modules = array_map(fn ($i) => pageModule("github.com/acme/m{$i}", "https://github.com/acme/m{$i}"), range(1, 3));
+    $lookup = [...pageCrate('spatie-image', '2026-12-01T00:00:00Z'), 'repository' => 'https://github.com/spatie/image-rust'];
+    file_put_contents($from, json_encode(['packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => [$lookup]]));
+
+    exec(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/build.php')." --from={$from} --out={$dir} 2>&1", $output, $code);
+    unlink($from);
+    $data = json_decode(file_get_contents("{$dir}/data.json"), true);
+    $html = file_get_contents("{$dir}/index.html");
+    preg_match('~<section class="latest" data-lang="rust">.*?</section>~s', $html, $latest);
+    exec('rm -rf '.escapeshellarg($dir));
+
+    $row = array_values(array_filter($data['rows'], fn ($row) => $row['package']['name'] === 'spatie/image'))[0];
+
+    expect($code)->toBe(0)
+        ->and($row['rust']['status'])->toBe('ported')
+        ->and($row['rust']['item']['name'])->toBe('spatie-image')
+        ->and($latest[0])->not->toContain('spatie-image')
+        ->and($html)->toContain('12 crates depend on')
+        ->and($data['lookups'])->toHaveCount(1);
+});

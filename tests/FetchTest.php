@@ -267,3 +267,11 @@ it('go modules repo builds an item for a hand-added module', function () {
         ->and(GoModules::repo($http, 'github.com/gone/away'))->toBeNull()
         ->and(GoModules::repo($http, 'go.acme.dev/thing'))->toBeNull();
 });
+
+it('crate names from packages', function () {
+    expect(Crates::names([
+        ['name' => 'spatie/image'],
+        ['name' => 'Spatie/Laravel-Data'],
+        ['name' => 'spatie/image'],
+    ]))->toBe(['spatie-image', 'spatie-laravel-data']);
+});

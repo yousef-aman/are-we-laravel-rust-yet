@@ -19,6 +19,7 @@ try {
         $data = json_decode(file_get_contents($options['from']), true, flags: JSON_THROW_ON_ERROR);
         ['packages' => $packages, 'crates' => $crates] = $data;
         $modules = $data['modules'] ?? [];
+        $lookups = $data['lookups'] ?? [];
     } else {
         $http = new Http(getenv('GITHUB_TOKEN') ?: null);
         $mapped = fn (string $language) => array_filter(array_merge(...array_map(
@@ -49,6 +50,9 @@ try {
         }
 
         usort($packages, fn (array $a, array $b) => $b['downloads'] <=> $a['downloads']);
+
+        // same-author ports that skip laravel-rust (spatie-image) only feed the matcher, not the latest list
+        $lookups = Crates::details($http, array_values(array_diff(Crates::names($packages), array_column($crates, 'name'))));
     }
 
     if (count($packages) < 50 || count($crates) < 10 || count($modules) < 3) {
@@ -57,7 +61,7 @@ try {
 
     $updated = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     $sources = ['rust' => $crates, 'go' => $modules];
-    $rows = $matcher->compare($packages, $sources, $mappings);
+    $rows = $matcher->compare($packages, [...$sources, 'rust' => [...$crates, ...$lookups]], $mappings);
     $html = (new Page)->render($rows, $sources, $updated);
 } catch (Throwable $e) {
     fwrite(STDERR, $e->getMessage().PHP_EOL);
@@ -67,7 +71,7 @@ try {
 @mkdir($out, recursive: true);
 file_put_contents("{$out}/index.html", $html);
 file_put_contents("{$out}/data.json", json_encode(
-    ['updated' => $updated->format(DATE_ATOM), 'packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'rows' => $rows],
+    ['updated' => $updated->format(DATE_ATOM), 'packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => $lookups, 'rows' => $rows],
     JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
 ));
 
