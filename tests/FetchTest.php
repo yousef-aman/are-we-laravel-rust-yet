@@ -276,3 +276,46 @@ it('crate names from packages', function () {
         ['name' => 'spatie/laravel-ray'],
     ]))->toBe(['spatie-image', 'spatie-laravel-data', 'spatie-data', 'spatie-laravel-ray', 'spatie-ray']);
 });
+
+it('go lookups find same-author modules next to their php repos', function () {
+    $http = new class extends Http
+    {
+        public array $requests = [];
+
+        public function text(string $url): string
+        {
+            $this->requests[] = $url;
+
+            return match (true) {
+                str_contains($url, '/spatie/ray-go/') => "module github.com/spatie/ray-go\n\ngo 1.27\n",
+                str_contains($url, '/spatie/image-go/') => "module github.com/spatie/image-go\n",
+                default => throw new RuntimeException('not found', 404),
+            };
+        }
+    };
+
+    $modules = GoModules::lookups($http, [
+        ['name' => 'spatie/laravel-ray', 'repository' => 'https://github.com/spatie/laravel-ray'],
+        ['name' => 'spatie/image', 'repository' => 'https://github.com/spatie/image.git'],
+        ['name' => 'acme/thing', 'repository' => 'https://github.com/acme/thing'],
+    ], ['spatie'], ['github.com/spatie/image-go']);
+
+    expect(array_column($modules, 'name'))->toBe(['github.com/spatie/ray-go'])
+        ->and($modules[0])->toMatchArray(['repository' => 'https://github.com/spatie/ray-go', 'publisher' => 'spatie'])
+        ->and(implode(' ', $http->requests))->not->toContain('acme')
+        ->and(implode(' ', $http->requests))->not->toContain('image-go');
+});
+
+it('go lookups skip a module path that points elsewhere', function () {
+    $http = new class extends Http
+    {
+        public function text(string $url): string
+        {
+            return str_contains($url, '/spatie/ray-go/')
+                ? "module github.com/someone/else\n"
+                : throw new RuntimeException('not found', 404);
+        }
+    };
+
+    expect(GoModules::lookups($http, [['name' => 'spatie/laravel-ray', 'repository' => 'https://github.com/spatie/laravel-ray']], ['spatie'], []))->toBe([]);
+});

@@ -417,3 +417,13 @@ it('port of inside other words does not count', function () use ($noMappings) {
     expect(array_column($rows, 'status'))->toBe(['not-yet', 'not-yet', 'not-yet', 'not-yet', 'not-yet', 'not-yet'])
         ->and($curly[0]['status'])->toBe('not-yet');
 });
+
+it('a go lookup module counts for the same author', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('spatie/laravel-ray', 'https://github.com/spatie/laravel-ray')],
+        [[...crate('github.com/spatie/ray-go', 'https://github.com/spatie/ray-go'), 'lookup' => true]],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('ported');
+});

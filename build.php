@@ -62,6 +62,11 @@ try {
         // same-author ports that skip laravel-rust (spatie-image) only feed the matcher, too
         $known = [...array_column($crates, 'name'), ...array_column($lookups['rust'], 'name')];
         $lookups['rust'] = [...$lookups['rust'], ...Crates::details($http, array_values(array_diff(Crates::names($packages), $known)))];
+
+        // only authors who already ship Laravel Go modules are worth checking for general Go ports
+        $owners = array_values(array_unique(array_map('strtolower', array_filter(array_column($modules, 'publisher')))));
+        $known = [...array_column($modules, 'name'), ...array_column($lookups['go'], 'name')];
+        $lookups['go'] = [...$lookups['go'], ...GoModules::lookups($http, $packages, $owners, $known)];
     }
 
     $lookups = array_map(fn (array $items) => array_map(fn (array $item) => [...$item, 'lookup' => true], $items), $lookups);

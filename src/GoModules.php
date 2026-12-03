@@ -35,6 +35,32 @@ final class GoModules
         return array_values($modules);
     }
 
+    // Spatie ships general Go ports (spatie/ray-go) that never require go.laravel.com, so search can't find them
+    public static function lookups(Http $http, array $packages, array $owners, array $known): array
+    {
+        $found = [];
+
+        foreach ($packages as $package) {
+            if (! preg_match('~github\.com/([^/]+)/([^/#?]+)~i', $package['repository'] ?? '', $m) || ! in_array(strtolower($m[1]), $owners, true)) {
+                continue;
+            }
+
+            $owner = strtolower($m[1]);
+            $repo = strtolower(preg_replace('~\.git$~', '', $m[2]));
+            $stem = preg_replace(['~^laravel-~', '~-laravel$~'], '', $repo);
+
+            foreach (array_unique(["{$owner}/{$stem}-go", "{$owner}/{$repo}-go"]) as $fullName) {
+                $module = "github.com/{$fullName}";
+
+                if (! isset($found[$module]) && ! in_array($module, $known, true) && $item = self::lookup($http, $fullName)) {
+                    $found[$module] = $item;
+                }
+            }
+        }
+
+        return array_values($found);
+    }
+
     public static function repo(Http $http, string $module): ?array
     {
         if (! preg_match('~^github\.com/([^/]+/[^/]+)~', $module, $m)) {
@@ -67,10 +93,7 @@ final class GoModules
         try {
             $goMod = $http->text("https://raw.githubusercontent.com/{$repo['full_name']}/HEAD/go.mod");
         } catch (RuntimeException $e) {
-            // a missing or blocked repo is skipped; a server error stops the build so the old page stays up
-            $skip = $e->getCode() >= 400 && $e->getCode() < 500 && $e->getCode() !== 429;
-
-            return $skip ? null : throw $e;
+            return self::skippable($e) ? null : throw $e;
         }
 
         $module = self::parseGoMod($goMod);
@@ -80,6 +103,29 @@ final class GoModules
         }
 
         return [...self::item($repo), 'name' => $module];
+    }
+
+    private static function lookup(Http $http, string $fullName): ?array
+    {
+        try {
+            $goMod = $http->text("https://raw.githubusercontent.com/{$fullName}/HEAD/go.mod");
+        } catch (RuntimeException $e) {
+            return self::skippable($e) ? null : throw $e;
+        }
+
+        if (! preg_match('~^module\s+"?([^\s"]+)~m', $goMod, $m) || ! self::belongs($m[1], $fullName)) {
+            return null;
+        }
+
+        $repo = ['html_url' => "https://github.com/{$fullName}", 'owner' => ['login' => explode('/', $fullName)[0]]];
+
+        return [...self::item($repo), 'name' => $m[1]];
+    }
+
+    // a missing or blocked repo is skipped; a server error stops the build so the old page stays up
+    private static function skippable(RuntimeException $e): bool
+    {
+        return $e->getCode() >= 400 && $e->getCode() < 500 && $e->getCode() !== 429;
     }
 
     // a copied repo keeps the original module path, so only the repo the path points to may claim it

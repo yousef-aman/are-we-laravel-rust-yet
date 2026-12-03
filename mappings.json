@@ -564,6 +564,15 @@
             "similar": [
                 "github.com/ozkanozcan/ozsuite-go/laravelgo/redirects"
             ]
+        },
+        "tymon/jwt-auth": {
+            "port": "github.com/jakubhomoly/jwtauth",
+            "status": "community"
+        },
+        "php-open-source-saver/jwt-auth": {
+            "port": "github.com/jakubhomoly/jwtauth",
+            "status": "community",
+            "note": "A port of tymon/jwt-auth, which this package forks."
         }
     }
 }
