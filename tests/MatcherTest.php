@@ -224,3 +224,107 @@ it('strips stacked prefixes like go-laravel', function () use ($noMappings) {
 
     expect($rows[0]['status'])->toBe('ported');
 });
+
+it('community port by composer name', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('spatie/laravel-settings', 'https://github.com/spatie/laravel-settings')],
+        [crate('laravel-settings', 'https://github.com/rivervo/laravel-settings', '0.1.0', 'Store strongly typed application settings in Laravel Rust: a port of spatie/laravel-settings.')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('community')
+        ->and($rows[0]['item']['name'])->toBe('laravel-settings');
+});
+
+it('community port by readable name', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('laravel/sanctum', 'https://github.com/laravel/sanctum')],
+        [crate('laravel-sanctum', 'https://github.com/rivervo/laravel-sanctum', '0.1.0', 'API tokens and SPA cookie authentication for Laravel Rust: a port of Laravel Sanctum.')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('community');
+});
+
+it('a port of another package does not match', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('laravel/passport', 'https://github.com/laravel/passport'), package('spatie/laravel-health', 'https://github.com/spatie/laravel-health')],
+        [
+            crate('laravel-sanctum', 'https://github.com/rivervo/laravel-sanctum', '0.1.0', 'A port of Laravel Sanctum.'),
+            crate('laravel-health', 'https://github.com/rivervo/laravel-health', '0.1.0', 'Health checks, a port of spatie/laravel-health-checks.'),
+        ],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('not-yet')
+        ->and($rows[1]['status'])->toBe('not-yet');
+});
+
+it('not a port of never matches', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('laravel/sanctum', 'https://github.com/laravel/sanctum')],
+        [crate('rust-tokens', 'https://github.com/someone/rust-tokens', '0.1.0', 'Token auth. This is not a port of Laravel Sanctum.')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('not-yet');
+});
+
+it('same author beats community', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('spatie/laravel-permission', 'https://github.com/spatie/laravel-permission')],
+        [
+            crate('laravel-permission', 'https://github.com/rivervo/laravel-permission', '0.1.0', 'A port of spatie/laravel-permission.'),
+            crate('spatie-laravel-permission', 'https://github.com/spatie/laravel-permission-rust'),
+        ],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('ported')
+        ->and($rows[0]['item']['name'])->toBe('spatie-laravel-permission');
+});
+
+it('most downloaded community port wins', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('laravel/horizon', 'https://github.com/laravel/horizon')],
+        [
+            [...crate('horizon-a', 'https://github.com/a/horizon-a', '0.1.0', 'A port of Laravel Horizon.'), 'downloads' => 3],
+            [...crate('horizon-b', 'https://github.com/b/horizon-b', '0.1.0', "A port of Laravel Horizon's dashboard."), 'downloads' => 40],
+        ],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('community')
+        ->and($rows[0]['item']['name'])->toBe('horizon-b');
+});
+
+it('readable names only count for laravel packages', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('openai-php/laravel', 'https://github.com/openai-php/laravel'), package('spatie/laravel-passkeys', 'https://github.com/spatie/laravel-passkeys')],
+        [crate('laravel-passkey', 'https://github.com/rivervo/laravel-passkey', '0.1.0', 'Passkeys for Laravel Rust: a port of Laravel Passkeys.')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('not-yet')
+        ->and($rows[1]['status'])->toBe('not-yet');
+});
+
+it('a longer readable name does not match', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('laravel/cashier', 'https://github.com/laravel/cashier-stripe')],
+        [crate('laravel-cashier-paddle', 'https://github.com/rivervo/laravel-cashier-paddle', '0.1.0', 'Paddle Billing for Laravel Rust: a port of Laravel Cashier Paddle.')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('not-yet');
+});
+
+it('composer name in brackets counts', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('maatwebsite/excel', 'https://github.com/SpartnerNL/Laravel-Excel')],
+        [crate('laravel-excel', 'https://github.com/rivervo/laravel-excel', '0.1.0', 'Excel exports for Laravel Rust: a port of Laravel Excel (maatwebsite/excel).')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('community');
+});

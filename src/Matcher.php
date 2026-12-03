@@ -76,9 +76,12 @@ final class Matcher
         $item = $pinned
             ? $byName[$mapping['port'] ?? ''] ?? null
             : $this->find($package, $items, $byName);
+        $community = $pinned || $item ? null : $this->community($package, $items);
+        $item ??= $community;
 
         $status = $mapping['status'] ?? match (true) {
             $item === null => 'not-yet',
+            $community !== null => 'community',
             $this->notReady($item) => 'announced',
             default => 'ported',
         };
@@ -116,6 +119,37 @@ final class Matcher
             <=> [str_contains($a['name'], 'laravel'), $a['created_at']]);
 
         return $found[0] ?? null;
+    }
+
+    // a port by someone else counts only when its description names the package
+    private function community(array $package, array $items): ?array
+    {
+        $found = array_values(array_filter($items, fn (array $item) => $this->portOf($item, $package)));
+        usort($found, fn (array $a, array $b) => $b['downloads'] <=> $a['downloads']);
+
+        return $found[0] ?? null;
+    }
+
+    private function portOf(array $item, array $package): bool
+    {
+        $name = strtolower($package['name']);
+        $text = strtolower($item['description']);
+
+        // "a port of spatie/laravel-data" or "a port of Laravel Excel (maatwebsite/excel)"
+        $composer = '~(?<!not a )port of (?:the )?(?:[^.()]{0,40}\()?'.preg_quote($name, '~').'(?![\w/-])~';
+
+        if (preg_match($composer, $text) === 1) {
+            return true;
+        }
+
+        if (! str_starts_with($name, 'laravel/')) {
+            return false;
+        }
+
+        // "a port of Laravel Sanctum." but not "a port of Laravel Cashier Paddle."
+        $readable = preg_quote(str_replace(['/', '-'], ' ', $name), '~');
+
+        return preg_match('~(?<!not a )port of (?:the )?'.$readable.'(?=$|[.,;:)!\']|\s(?:with|for|in|and|\())~', $text) === 1;
     }
 
     private function ownerAndStem(string $url): ?array
