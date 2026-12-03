@@ -3,6 +3,7 @@
 require __DIR__.'/vendor/autoload.php';
 
 use App\Crates;
+use App\Feed;
 use App\GoModules;
 use App\History;
 use App\Http;
@@ -92,6 +93,7 @@ try {
 @mkdir($out, recursive: true);
 file_put_contents("{$out}/index.html", $html);
 file_put_contents("{$out}/history.json", json_encode($history, JSON_PRETTY_PRINT));
+file_put_contents("{$out}/feed.xml", Feed::atom(Feed::recent($rows, $updated, 30), $updated));
 file_put_contents("{$out}/data.json", json_encode(
     ['updated' => $updated->format(DATE_ATOM), 'packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => $lookups, 'rows' => $rows],
     JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,

@@ -121,6 +121,11 @@ h1 { font-size: 2.4rem; line-height: 1.1; margin: 0; }
 .key { font-weight: 600; margin-right: 8px; }
 .ranked { padding-left: 1.6em; columns: 2 300px; column-gap: 32px; }
 .ranked li { break-inside: avoid; padding: 4px 0; }
+.recent { list-style: none; padding: 0; }
+.recent li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.lang { font-size: .75rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; color: var(--bg); margin-right: 4px; }
+.lang.rust { background: var(--rust); }
+.lang.go { background: var(--go); }
 .key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
 
 .table { overflow-x: auto; }

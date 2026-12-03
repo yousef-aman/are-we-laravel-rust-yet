@@ -1,4 +1,5 @@
-<?php use App\History;
+<?php use App\Feed;
+use App\History;
 use App\Page; ?>
 <!doctype html>
 <html lang="en" data-language="rust">
@@ -13,6 +14,7 @@ use App\Page; ?>
     <meta property="og:image" content="https://yousef-aman.github.io/are-we-laravel-rust-yet/og.png?v=2">
     <meta property="og:url" content="https://yousef-aman.github.io/are-we-laravel-rust-yet/">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="alternate" type="application/atom+xml" title="New Laravel Rust and Go ports" href="feed.xml">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -150,6 +152,26 @@ use App\Page; ?>
             </tbody>
         </table>
     </div>
+
+    <section class="section">
+        <h2>New this week</h2>
+        <p class="note">Ports published in the last 7 days. Follow them with the <a href="feed.xml">Atom feed</a>.</p>
+        <?php if ($recent = Feed::recent($rows, $updated, 7)): ?>
+            <ul class="recent">
+                <?php foreach ($recent as $entry): ?>
+                    <li>
+                        <span class="lang <?= $entry['language'] ?>"><?= Page::LANGUAGES[$entry['language']]['label'] ?></span>
+                        <a href="<?= $e(Page::link($entry['language'], $entry['item'])) ?>"><?= $e(Page::name($entry['item'])) ?></a>
+                        <span class="version">for <?= $e($entry['package']) ?></span>
+                        <?php if ($entry['item']['publisher']): ?><span class="by">by <?= $e($entry['item']['publisher']) ?></span><?php endif ?>
+                        <time><?= $entry['date']->format('M j') ?></time>
+                    </li>
+                <?php endforeach ?>
+            </ul>
+        <?php else: ?>
+            <p>No new ports in the last 7 days.</p>
+        <?php endif ?>
+    </section>
 
     <section class="section">
         <h2>Most wanted</h2>

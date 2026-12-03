@@ -335,3 +335,13 @@ it('page lists porters and most wanted', function () use ($updated) {
 
     expect($html)->toContain('Most wanted')->toContain('Top porters')->toContain('c/nobody');
 });
+
+it('page lists new ports and links the feed', function () use ($updated) {
+    $port = [...pageCrate('fresh-crate', '2026-12-01T20:00:00Z'), 'publisher' => 'Energon7'];
+
+    $html = (new Page)->render([row('a/fresh', 'community', $port)], ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('<link rel="alternate" type="application/atom+xml"')
+        ->toContain('New this week')
+        ->toContain('fresh-crate');
+});
