@@ -4,20 +4,22 @@
         "filament/filament",
         "laravel/prompts",
         "laravel/boost",
-        "spatie/temporary-directory",
-        "spatie/image-optimizer",
-        "spatie/image",
         "spatie/laravel-ray",
-        "spatie/db-dumper",
-        "spatie/robots-txt",
-        "spatie/crawler",
         "staudenmeir/eloquent-has-many-deep",
         "spatie/simple-excel",
         "intervention/image-laravel",
-        "spatie/schema-org",
         "spatie/laravel-schemaless-attributes",
         "spatie/laravel-settings",
         "spatie/laravel-model-states"
+    ],
+    "also-show": [
+        "spatie/temporary-directory",
+        "spatie/image-optimizer",
+        "spatie/image",
+        "spatie/db-dumper",
+        "spatie/robots-txt",
+        "spatie/crawler",
+        "spatie/schema-org"
     ],
     "go-modules": [
         "github.com/tighten/ziggy-go",
@@ -505,11 +507,6 @@
             "status": "built-in",
             "docs": "validation",
             "note": "Typed request structs with validation rules."
-        },
-        "spatie/laravel-schemaless-attributes": {
-            "status": "built-in",
-            "docs": "models",
-            "note": "JSON columns with arrow notation."
         },
         "sentry/sentry-laravel": {
             "port": "github.com/getsentry/sentry-go",

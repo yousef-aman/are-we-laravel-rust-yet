@@ -15,6 +15,15 @@ final class Page
         'not-yet' => 'Not yet',
     ];
 
+    public const HELP = [
+        'ported' => "A version by the package's own author, or the service's official SDK.",
+        'community' => 'Someone else ported it and says so in its description.',
+        'built-in' => 'The framework already does this. The link goes to its docs.',
+        'announced' => "A version exists but isn't ready to use yet.",
+        'alternative' => 'A different Laravel Rust or Go package that does the same job. Not counted above.',
+        'not-yet' => 'Nothing so far.',
+    ];
+
     public const COVERED = ['ported', 'community', 'built-in'];
 
     public const LANGUAGES = [

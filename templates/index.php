@@ -47,6 +47,16 @@
         <?php endforeach ?>
     </div>
 
+    <details class="help">
+        <summary>What the statuses mean</summary>
+        <dl class="legend">
+            <?php foreach (Page::STATUSES as $status => $label): ?>
+                <dt><span class="status <?= $status ?>"><?= $label ?></span></dt>
+                <dd><?= $e(Page::HELP[$status]) ?></dd>
+            <?php endforeach ?>
+        </dl>
+    </details>
+
     <div class="table">
         <table>
             <thead>

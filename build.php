@@ -48,7 +48,8 @@ try {
         }
 
         $packages = Packagist::top($http, 300);
-        $extra = array_diff([...$mappings['include'], ...$matcher->candidates([...$crates, ...$modules])], array_column($packages, 'name'));
+        // general PHP libraries (spatie/image) are shown but kept out of the headline, like the candidates
+        $extra = array_diff([...$mappings['include'], ...$mappings['also-show'], ...$matcher->candidates([...$crates, ...$modules])], array_column($packages, 'name'));
 
         foreach (array_unique($extra) as $name) {
             if ($package = Packagist::package($http, $name)) {
@@ -62,6 +63,8 @@ try {
         $known = [...array_column($crates, 'name'), ...array_column($lookups['rust'], 'name')];
         $lookups['rust'] = [...$lookups['rust'], ...Crates::details($http, array_values(array_diff(Crates::names($packages), $known)))];
     }
+
+    $lookups = array_map(fn (array $items) => array_map(fn (array $item) => [...$item, 'lookup' => true], $items), $lookups);
 
     if (count($packages) < 50 || count($crates) < 10 || count($modules) < 3) {
         throw new RuntimeException('Not enough data: '.count($packages).' packages, '.count($crates).' crates, '.count($modules).' modules');

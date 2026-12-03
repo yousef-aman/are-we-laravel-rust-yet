@@ -353,3 +353,61 @@ it('similar items make an alternative', function () {
         ->and($rows[0]['similar'][0]['name'])->toBe('laravel-mongodb')
         ->and($rows[1]['status'])->toBe('not-yet');
 });
+
+it('lookup crates never become community ports', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('spatie/laravel-data', 'https://github.com/spatie/laravel-data')],
+        [[...crate('spatie-laravel-data', 'https://github.com/squatter/data-rs', '0.1.0', 'A port of spatie/laravel-data.'), 'lookup' => true]],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('not-yet');
+});
+
+it('a live dependent beats a stale lookup crate', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('reynotech/laravel-approvals', 'https://github.com/reynotech/laravel-approvals')],
+        [
+            [...crate('reynotech-laravel-approvals', 'https://github.com/reynotech/laravel-approvals-rust'), 'lookup' => true],
+            crate('laravel-approvals', 'https://github.com/reynotech/laravel-approvals-rust', '0.2.0'),
+        ],
+        $noMappings,
+    );
+
+    expect($rows[0]['item']['name'])->toBe('laravel-approvals');
+});
+
+it('a not ready community port is announced', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('laravel/horizon', 'https://github.com/laravel/horizon')],
+        [crate('horizon-rs', 'https://github.com/someone/horizon-rs', '0.1.0', 'A port of laravel/horizon. Under development; not ready for use.')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('announced');
+});
+
+it('port of inside other words does not count', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [
+            package('laravel/sanctum', 'https://github.com/laravel/sanctum'),
+            package('spatie/laravel-activitylog', 'https://github.com/spatie/laravel-activitylog'),
+            package('laravel/scout', 'https://github.com/laravel/scout'),
+            package('laravel/cashier', 'https://github.com/laravel/cashier-stripe'),
+            package('laravel/passport', 'https://github.com/laravel/passport'),
+            package('laravel/pulse', 'https://github.com/laravel/pulse'),
+        ],
+        [
+            crate('a', 'https://github.com/x/a', '0.1.0', 'Rust support of laravel/sanctum tokens.'),
+            crate('b', 'https://github.com/x/b', '0.1.0', 'Fast export of spatie/laravel-activitylog entries.'),
+            crate('c', 'https://github.com/x/c', '0.1.0', 'Not a port of Laravel Scout Indexer.'),
+            crate('d', 'https://github.com/x/d', '0.1.0', 'A port of Laravel Cashier (Paddle).'),
+            crate('e', 'https://github.com/x/e', '0.1.0', "This isn't a port of laravel/passport."),
+            crate('f', 'https://github.com/x/f', '0.1.0', 'Not a direct port of laravel/pulse.'),
+            crate('g', 'https://github.com/x/g', '0.1.0', 'A port of Laravel Scout Indexer.'),
+        ],
+        $noMappings,
+    );
+
+    expect(array_column($rows, 'status'))->toBe(['not-yet', 'not-yet', 'not-yet', 'not-yet', 'not-yet', 'not-yet']);
+});

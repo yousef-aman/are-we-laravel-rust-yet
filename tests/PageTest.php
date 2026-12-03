@@ -179,7 +179,8 @@ it('lookup crates count as ports but stay out of the latest list', function () {
     $crates = array_map(fn ($i) => pageCrate("crate-{$i}", '2026-12-01T00:00:00Z'), range(1, 12));
     $modules = array_map(fn ($i) => pageModule("github.com/acme/m{$i}", "https://github.com/acme/m{$i}"), range(1, 3));
     $lookup = [...pageCrate('spatie-image', '2026-12-01T00:00:00Z'), 'repository' => 'https://github.com/spatie/image-rust'];
-    file_put_contents($from, json_encode(['packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => ['rust' => [$lookup], 'go' => []]]));
+    $squatter = [...pageCrate('acme-p1', '2026-12-01T00:00:00Z', 'A port of acme/p1.'), 'repository' => 'https://github.com/squatter/p1'];
+    file_put_contents($from, json_encode(['packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => ['rust' => [$lookup, $squatter], 'go' => []]]));
 
     exec(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/build.php')." --from={$from} --out={$dir} 2>&1", $output, $code);
     unlink($from);
@@ -189,13 +190,15 @@ it('lookup crates count as ports but stay out of the latest list', function () {
     exec('rm -rf '.escapeshellarg($dir));
 
     $row = array_values(array_filter($data['rows'], fn ($row) => $row['package']['name'] === 'spatie/image'))[0];
+    $squatted = array_values(array_filter($data['rows'], fn ($row) => $row['package']['name'] === 'acme/p1'))[0];
 
     expect($code)->toBe(0)
         ->and($row['rust']['status'])->toBe('ported')
+        ->and($squatted['rust']['status'])->toBe('not-yet')
         ->and($row['rust']['item']['name'])->toBe('spatie-image')
         ->and($latest[0])->not->toContain('spatie-image')
         ->and($html)->toContain('12 crates depend on')
-        ->and($data['lookups']['rust'])->toHaveCount(1);
+        ->and($data['lookups']['rust'])->toHaveCount(2);
 });
 
 it('alternatives do not count in the headline', function () use ($updated) {
@@ -237,4 +240,12 @@ it('mapped go modules stay out of the latest list', function () {
         ->and($row['go']['status'])->toBe('ported')
         ->and($latest[0])->not->toContain('go-laravel-debugbar')
         ->and($html)->toContain('3 Go modules on GitHub require');
+});
+
+it('page explains each status', function () use ($updated) {
+    $html = (new Page)->render([row('a/b', 'not-yet')], ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('<dl class="legend">')
+        ->toContain('<dt><span class="status community">Community</span></dt>')
+        ->toContain('<dt><span class="status alternative">Alternative</span></dt>');
 });

@@ -7,6 +7,9 @@ final class Matcher
     public function match(array $packages, array $items, array $mappings): array
     {
         $byName = array_column($items, null, 'name');
+        // lookups (crates found by name, not as laravel-rust dependents) only back up same-author matches
+        $lookups = array_filter($items, fn (array $item) => $item['lookup'] ?? false);
+        $live = array_diff_key($items, $lookups);
         $rows = [];
 
         foreach ($packages as $package) {
@@ -14,7 +17,7 @@ final class Matcher
                 continue;
             }
 
-            $rows[] = $this->row($package, $items, $byName, $mappings['packages'][$package['name']] ?? null);
+            $rows[] = $this->row($package, $live, $lookups, $byName, $mappings['packages'][$package['name']] ?? null);
         }
 
         return $rows;
@@ -70,21 +73,22 @@ final class Matcher
         return array_values(array_unique($names));
     }
 
-    private function row(array $package, array $items, array $byName, ?array $mapping): array
+    private function row(array $package, array $live, array $lookups, array $byName, ?array $mapping): array
     {
         $pinned = isset($mapping['port']) || isset($mapping['status']);
         $item = $pinned
             ? $byName[$mapping['port'] ?? ''] ?? null
-            : $this->find($package, $items, $byName);
-        $community = $pinned || $item ? null : $this->community($package, $items);
+            : $this->find($package, $live, array_column($live, null, 'name'))
+                ?? $this->find($package, $lookups, array_column($lookups, null, 'name'));
+        $community = $pinned || $item ? null : $this->community($package, $live);
         $item ??= $community;
 
         $similar = array_values(array_filter(array_map(fn (string $name) => $byName[$name] ?? null, $mapping['similar'] ?? [])));
 
         $status = $mapping['status'] ?? match (true) {
             $item === null => $similar ? 'alternative' : 'not-yet',
-            $community !== null => 'community',
             $this->notReady($item) => 'announced',
+            $community !== null => 'community',
             default => 'ported',
         };
 
@@ -135,10 +139,10 @@ final class Matcher
     private function portOf(array $item, array $package): bool
     {
         $name = strtolower($package['name']);
-        $text = strtolower($item['description']);
+        $text = preg_replace("~\\b(?:not|isn['’]t|is not)\\s+(?:an?\\s+)?(?:direct\\s+|full\\s+)?port of~", 'negated', strtolower($item['description']));
 
         // "a port of spatie/laravel-data" or "a port of Laravel Excel (maatwebsite/excel)"
-        $composer = '~(?<!not a )port of (?:the )?(?:[^.()]{0,40}\()?'.preg_quote($name, '~').'(?![\w/-])~';
+        $composer = '~\bport of (?:the )?(?:[^.()]{0,40}\()?'.preg_quote($name, '~').'(?![\w/-])~';
 
         if (preg_match($composer, $text) === 1) {
             return true;
@@ -151,7 +155,7 @@ final class Matcher
         // "a port of Laravel Sanctum." but not "a port of Laravel Cashier Paddle."
         $readable = preg_quote(str_replace(['/', '-'], ' ', $name), '~');
 
-        return preg_match('~(?<!not a )port of (?:the )?'.$readable.'(?=$|[.,;:)!\']|\s(?:with|for|in|and|\())~', $text) === 1;
+        return preg_match('~\bport of (?:the )?'.$readable.'(?=$|[.,;:)!\'’]|\s(?:with|for|in|and)\b)~u', $text) === 1;
     }
 
     private function ownerAndStem(string $url): ?array
