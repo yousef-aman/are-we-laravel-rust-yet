@@ -23,7 +23,7 @@ It rebuilds every 6 hours. The headline counts Laravel packages only; general PH
 ## What else is on the page
 
 - **Coverage cards and a status table** for the top 100, per language.
-- **Progress over time.** Each build adds today's point to [history.json](https://yousef-aman.github.io/are-we-laravel-rust-yet/history.json).
+- **Progress over time.** Each build adds today's point to [history.json](https://yousef-aman.github.io/are-we-laravel-rust-yet/history.json). data.json keeps a copy, so a missing history.json never resets the chart.
 - **Check your app.** Paste a composer.json to see how much of it already works on Laravel Rust and Go. It runs in the browser.
 - **New this week**, also as an [Atom feed](https://yousef-aman.github.io/are-we-laravel-rust-yet/feed.xml).
 - **Most wanted**: popular packages nobody has ported yet.

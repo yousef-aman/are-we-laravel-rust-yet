@@ -16,18 +16,29 @@ function fakeHistory(Closure $json): Http
     };
 }
 
-it('fetch treats 404 as empty', function () {
-    $http = fakeHistory(fn () => throw new RuntimeException('not found', 404));
+it('a 404 starts a new history when the site never had one', function () {
+    $http = fakeHistory(fn (string $url) => str_ends_with($url, 'history.json') ? throw new RuntimeException('not found', 404) : ['rows' => []]);
 
-    expect(History::fetch($http, 'https://example.com/history.json'))->toBe([]);
+    expect(History::fetch($http, 'https://example.com/'))->toBe([]);
 });
 
+it('a 404 falls back to the history in data.json', function () {
+    $point = ['date' => '2026-12-04', 'rust' => 51, 'go' => 36];
+    $http = fakeHistory(fn (string $url) => str_ends_with($url, 'history.json') ? throw new RuntimeException('not found', 404) : ['history' => [$point]]);
+
+    expect(History::fetch($http, 'https://example.com/'))->toBe([$point]);
+});
+
+it('a 404 fails when the whole site is missing', function () {
+    History::fetch(fakeHistory(fn () => throw new RuntimeException('site not found', 404)), 'https://example.com/');
+})->throws(RuntimeException::class, 'site not found');
+
 it('fetch rethrows other errors', function () {
-    History::fetch(fakeHistory(fn () => throw new RuntimeException('boom', 503)), 'https://example.com/history.json');
+    History::fetch(fakeHistory(fn () => throw new RuntimeException('boom', 503)), 'https://example.com/');
 })->throws(RuntimeException::class, 'boom');
 
 it('fetch rejects a history that is not a list of points', function () {
-    History::fetch(fakeHistory(fn () => [['date' => '<b>', 'rust' => 1, 'go' => 2]]), 'https://example.com/history.json');
+    History::fetch(fakeHistory(fn () => [['date' => '<b>', 'rust' => 1, 'go' => 2]]), 'https://example.com/');
 })->throws(RuntimeException::class, 'history');
 
 it('merge replaces the same day', function () {

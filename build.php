@@ -26,7 +26,7 @@ try {
         $history = isset($options['history']) ? json_decode(file_get_contents($options['history']), true, flags: JSON_THROW_ON_ERROR) : [];
     } else {
         $http = new Http(getenv('GITHUB_TOKEN') ?: null);
-        $history = History::fetch($http, History::URL);
+        $history = History::fetch($http, History::SITE);
         $mapped = fn (string $language) => array_filter(array_merge(...array_map(
             fn (array $mapping) => [$mapping['port'] ?? null, ...($mapping['similar'] ?? [])],
             array_values($mappings[$language]),
@@ -103,7 +103,7 @@ foreach ($rows as $row) {
     }
 }
 file_put_contents("{$out}/data.json", json_encode(
-    ['updated' => $updated->format(DATE_ATOM), 'packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => $lookups, 'rows' => $rows],
+    ['updated' => $updated->format(DATE_ATOM), 'packages' => $packages, 'crates' => $crates, 'modules' => $modules, 'lookups' => $lookups, 'history' => $history, 'rows' => $rows],
     JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
 ));
 

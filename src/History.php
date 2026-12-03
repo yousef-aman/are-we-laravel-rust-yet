@@ -7,18 +7,25 @@ use RuntimeException;
 
 final class History
 {
-    public const URL = 'https://yousef-aman.github.io/are-we-laravel-rust-yet/history.json';
+    public const SITE = 'https://yousef-aman.github.io/are-we-laravel-rust-yet/';
 
-    public static function fetch(Http $http, string $url): array
+    public static function fetch(Http $http, string $site): array
     {
         try {
-            $history = $http->json($url);
+            return self::points($http->json($site.'history.json'));
         } catch (RuntimeException $e) {
-            // only a missing file starts a new history; anything else would wipe the old one
-            return $e->getCode() === 404 ? [] : throw $e;
+            if ($e->getCode() !== 404) {
+                throw $e;
+            }
         }
 
-        foreach ($history as $point) {
+        // data.json carries the same history, so a missing history.json never wipes it; a site without data.json fails
+        return self::points($http->json($site.'data.json')['history'] ?? []);
+    }
+
+    private static function points(mixed $history): array
+    {
+        foreach (is_array($history) ? $history : [null] as $point) {
             if (! is_array($point) || ! preg_match('~^\d{4}-\d{2}-\d{2}$~', $point['date'] ?? '') || ! is_int($point['rust'] ?? null) || ! is_int($point['go'] ?? null)) {
                 throw new RuntimeException('The published history is not a list of points');
             }
