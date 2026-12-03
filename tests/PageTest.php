@@ -350,3 +350,15 @@ it('page lists new ports and links the feed', function () use ($updated) {
         ->toContain('New this week')
         ->toContain('fresh-crate');
 });
+
+it('status map lists both statuses per package', function () {
+    expect(Page::statusMap([row('a/b', 'ported', null, null, cell('community'))]))->toBe(['a/b' => ['ported', 'community']]);
+});
+
+it('page embeds the status map safely', function () use ($updated) {
+    $html = (new Page)->render([row('a/</script><b>', 'ported')], ['rust' => [], 'go' => []], $updated);
+
+    expect($html)->toContain('<script type="application/json" id="status-map">')
+        ->toContain('id="composer"')
+        ->not->toContain('a/</script><b>');
+});

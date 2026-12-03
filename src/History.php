@@ -42,13 +42,13 @@ final class History
             return '';
         }
 
-        [$width, $height, $left, $top, $bottom] = [600, 220, 36, 12, 28];
-        $step = ($width - $left - 60) / (count($history) - 1);
+        [$width, $height, $left, $top, $bottom] = [480, 200, 36, 12, 28];
+        $step = ($width - $left - 76) / (count($history) - 1);
         $y = fn (int $percent) => round($top + ($height - $top - $bottom) * (100 - $percent) / 100, 1);
         $svg = "<svg class=\"chart\" viewBox=\"0 0 {$width} {$height}\" role=\"img\" aria-label=\"Coverage over time\">";
 
         foreach ([0, 50, 100] as $percent) {
-            $svg .= "<line class=\"grid\" x1=\"{$left}\" x2=\"".($width - 60)."\" y1=\"{$y($percent)}\" y2=\"{$y($percent)}\"/>";
+            $svg .= "<line class=\"grid\" x1=\"{$left}\" x2=\"".($width - 76)."\" y1=\"{$y($percent)}\" y2=\"{$y($percent)}\"/>";
             $svg .= "<text class=\"axis\" x=\"".($left - 6)."\" y=\"".($y($percent) + 4)."\" text-anchor=\"end\">{$percent}%</text>";
         }
 
@@ -60,11 +60,11 @@ final class History
             ));
             $last = end($history)[$language];
             $svg .= "<polyline class=\"line {$language}\" points=\"{$points}\"/>";
-            $svg .= "<text class=\"label {$language}\" x=\"".($width - 54)."\" y=\"".($y($last) + 4)."\">".ucfirst($language)." {$last}%</text>";
+            $svg .= "<text class=\"label {$language}\" x=\"".($width - 70)."\" y=\"".($y($last) + 4)."\">".ucfirst($language)." {$last}%</text>";
         }
 
         foreach ([reset($history), end($history)] as $i => $point) {
-            $x = $i === 0 ? $left : $width - 60;
+            $x = $i === 0 ? $left : $width - 76;
             $date = (new DateTimeImmutable($point['date']))->format('M j');
             $svg .= "<text class=\"axis\" x=\"{$x}\" y=\"".($height - 8)."\" text-anchor=\"".($i === 0 ? 'start' : 'end')."\">{$date}</text>";
         }

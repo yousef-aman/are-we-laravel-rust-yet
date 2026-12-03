@@ -134,6 +134,17 @@ final class Page
         return array_slice($wanted, 0, $limit);
     }
 
+    public static function statusMap(array $rows): array
+    {
+        $map = [];
+
+        foreach ($rows as $row) {
+            $map[$row['package']['name']] = array_map(fn (string $language) => $row[$language]['status'], array_keys(self::LANGUAGES));
+        }
+
+        return $map;
+    }
+
     public static function width(int $count, int $total): string
     {
         return $total ? rtrim(rtrim(number_format($count / $total * 100, 1, '.', ''), '0'), '.') : '0';

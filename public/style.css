@@ -111,11 +111,12 @@ h1 { font-size: 2.4rem; line-height: 1.1; margin: 0; }
 .progress h2, .section h2 { margin-bottom: 0; }
 .chart { width: 100%; height: auto; margin-top: 12px; }
 .chart .grid { stroke: var(--line); }
-.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .axis { fill: var(--muted); font-size: 12px; }
 .chart .line { fill: none; stroke-width: 2.5; }
 .chart .line.rust, .key.rust::before { stroke: var(--rust); background: var(--rust); }
 .chart .line.go, .key.go::before { stroke: var(--go); background: var(--go); }
-.chart .label { font-size: 12px; font-weight: 600; }
+.chart .label { font-size: 13px; font-weight: 600; }
+.chart { max-width: 720px; }
 .chart .label.rust { fill: var(--rust); }
 .chart .label.go { fill: var(--go); }
 .key { font-weight: 600; margin-right: 8px; }
@@ -135,6 +136,17 @@ select, textarea, .section button {
     padding: 6px 10px;
     max-width: 100%;
 }
+textarea { width: 100%; font-family: ui-monospace, monospace; font-size: .85rem; }
+.check-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.check-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.check-card p { margin: 0; }
+.status-inline { font-weight: 600; font-size: .85rem; }
+.status-inline.ported { color: var(--ported); }
+.status-inline.community { color: var(--community); }
+.status-inline.built-in { color: var(--built-in); }
+.status-inline.announced { color: var(--announced); }
+.status-inline.alternative { color: var(--alternative); }
+.status-inline.not-yet { color: var(--not-yet); }
 .snippet { overflow-x: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: .8rem; }
 .key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
 

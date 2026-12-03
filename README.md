@@ -20,6 +20,23 @@ It rebuilds every 6 hours. The headline counts Laravel packages only; general PH
 - **Alternative**: a different Laravel Rust or Go package that does the same job. Not counted in the headline.
 - **Not yet**: nothing so far.
 
+## What else is on the page
+
+- **Coverage cards and a status table** for the top 100, per language.
+- **Progress over time.** Each build adds today's point to [history.json](https://yousef-aman.github.io/are-we-laravel-rust-yet/history.json).
+- **Check your app.** Paste a composer.json to see how much of it already works on Laravel Rust and Go. It runs in the browser.
+- **New this week**, also as an [Atom feed](https://yousef-aman.github.io/are-we-laravel-rust-yet/feed.xml).
+- **Most wanted**: popular packages nobody has ported yet.
+- **Top porters**: the GitHub accounts behind the most ports.
+
+## Badge for your package
+
+Every package in the list has a badge that updates with the site:
+
+```markdown
+[![Laravel Rust and Go](https://yousef-aman.github.io/are-we-laravel-rust-yet/badges/vendor/package.svg)](https://yousef-aman.github.io/are-we-laravel-rust-yet/)
+```
+
 ## Fixing a row
 
 Matches are automatic when the crate is named `vendor-package`, or when the crate or module lives in a repo from the same GitHub owner with the same name (`-rust`, `-go`, `laravel-rust-`, `laravel-go-`, `go-` and `rust-` are ignored). Everything else is in [mappings.json](mappings.json), with one section per language:

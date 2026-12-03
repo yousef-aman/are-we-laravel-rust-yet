@@ -75,6 +75,15 @@ use App\Page; ?>
     </table>
     <p class="note">Counts are for the top 100 Laravel packages by downloads.</p>
 
+    <section class="section" id="check">
+        <h2>Check your app</h2>
+        <p class="note">Paste your composer.json to see how much of it already works on Laravel Rust and Go. It never leaves your browser.</p>
+        <textarea id="composer" rows="6" aria-label="composer.json" placeholder='{"require": {"laravel/framework": "^12.0", "spatie/laravel-permission": "^6.0"}}'></textarea>
+        <p><button type="button" id="check-app">Check</button></p>
+        <div id="check-result" class="check-result" hidden></div>
+        <script type="application/json" id="status-map"><?= json_encode(Page::statusMap($rows), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    </section>
+
     <section class="progress">
         <h2>Progress</h2>
         <?php if ($chart = History::svg($history)): ?>
