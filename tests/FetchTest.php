@@ -82,6 +82,41 @@ it('packagist top sorts by downloads', function () {
     expect(array_column(Packagist::top($http, 2), 'name'))->toBe(['b/big', 'c/middle']);
 });
 
+it('packagist top adds laravel packages without the laravel keyword', function () {
+    $http = new class extends Http
+    {
+        public array $urls = [];
+
+        public function json(string $url): array
+        {
+            $this->urls[] = $url;
+            $dependents = fn (string $name) => str_contains($url, "/packages/{$name}/dependents.json");
+            $entry = fn (string $name, int $downloads, array $extra = []) => ['name' => $name, 'description' => '', 'downloads' => $downloads, 'abandoned' => 0, 'type' => 'library', ...$extra];
+
+            return match (true) {
+                str_contains($url, 'search.json') => ['results' => [['name' => 'a/tagged', 'downloads' => 100, 'repository' => 'https://github.com/a/tagged']]],
+                $dependents('illuminate/support') && str_contains($url, 'page=2') => ['packages' => [$entry('laracasts/flash', 300)]],
+                $dependents('illuminate/support') => ['packages' => [
+                    $entry('calebporzio/sushi', 500),
+                    $entry('illuminate/redis', 900),
+                    $entry('a/tagged', 100),
+                    $entry('acme/app', 800, ['type' => 'project']),
+                    $entry('old/thing', 700, ['abandoned' => 'new/thing']),
+                ], 'next' => 'https://packagist.org/packages/illuminate/support/dependents.json?page=2&order_by=downloads&requires=all'],
+                str_contains($url, 'dependents.json') => ['packages' => [], 'next' => null],
+                default => ['package' => ['name' => 'x', 'description' => '', 'downloads' => ['total' => 1], 'repository' => preg_replace('~^.*/packages/(.+)\.json$~', 'https://github.com/$1', $url)]],
+            };
+        }
+    };
+
+    $packages = Packagist::top($http, 10);
+
+    expect(array_column($packages, 'name'))->toBe(['calebporzio/sushi', 'laracasts/flash', 'a/tagged'])
+        ->and($packages[0]['repository'])->toBe('https://github.com/calebporzio/sushi')
+        ->and($packages[2]['repository'])->toBe('https://github.com/a/tagged')
+        ->and(array_filter($http->urls, fn (string $url) => str_contains($url, 'packages/a/tagged.json')))->toBe([]);
+});
+
 it('packagist reads a single package', function () {
     $package = Packagist::parsePackage(apiFixture('package-livewire'));
 
