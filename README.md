@@ -4,7 +4,7 @@ Which popular Laravel packages have a [Laravel Rust](https://laravel.com/rust) o
 
 **https://yousef-aman.github.io/are-we-laravel-rust-yet/** (add `#go` to open the Go view)
 
-The page lists the most downloaded Laravel packages on Packagist next to:
+The page lists the 300 most downloaded Laravel packages on Packagist (tagged `laravel`, or depending on `illuminate/support`, `illuminate/contracts` or `laravel/framework`) next to:
 
 - every crate on crates.io that depends on `laravel-rust`, plus crates named `vendor-package` by the same author (some ports, like `spatie-image`, don't depend on the framework)
 - every Go module on GitHub whose `go.mod` requires `go.laravel.com` (found through GitHub search for "laravel go")
@@ -14,7 +14,7 @@ It rebuilds every 6 hours. The headline counts Laravel packages only; general PH
 ## Statuses
 
 - **Ported**: by the package's own author, or the service's official SDK.
-- **Community**: someone else ported it. Found automatically when its description says "port of" the package, or set by hand in mappings.json.
+- **Community**: someone else ported it. Found automatically when its description says "port of" the package, or set by hand in mappings.json after its README names the package it ports (for example "Laravel Rust counterpart of `mollie/laravel-mollie`").
 - **Built in**: the framework has it out of the box, with a link to the docs.
 - **Announced**: a version exists but isn't ready yet.
 - **Alternative**: a different Laravel Rust or Go package that does the same job. Not counted in the headline.

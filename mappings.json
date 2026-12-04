@@ -10,7 +10,9 @@
         "intervention/image-laravel",
         "spatie/laravel-schemaless-attributes",
         "spatie/laravel-settings",
-        "spatie/laravel-model-states"
+        "spatie/laravel-model-states",
+        "laravel/cashier-paddle",
+        "spatie/laravel-flare"
     ],
     "also-show": [
         "spatie/temporary-directory",
@@ -19,7 +21,13 @@
         "spatie/db-dumper",
         "spatie/robots-txt",
         "spatie/crawler",
-        "spatie/schema-org"
+        "spatie/schema-org",
+        "spatie/period",
+        "spatie/calendar-links",
+        "spatie/opening-hours",
+        "spatie/holidays",
+        "spatie/ssl-certificate",
+        "spatie/pdf-to-text"
     ],
     "go-modules": [
         "github.com/tighten/ziggy-go",
@@ -36,12 +44,16 @@
         "blade-ui-kit/blade-icons",
         "composer/installers",
         "craftcms/cms",
+        "danharrin/livewire-rate-limiting",
         "driftingly/rector-laravel",
+        "fideloper/proxy",
+        "filament/support",
         "fruitcake/php-cors",
+        "graham-campbell/manager",
         "illuminate/database",
         "jeroennoten/laravel-adminlte",
-        "kitloong/laravel-migrations-generator",
         "laracasts/generators",
+        "laragraph/utils",
         "larastan/larastan",
         "laravel-doctrine/orm",
         "laravel-shift/blueprint",
@@ -72,7 +84,7 @@
         "nunomaduro/larastan",
         "nunomaduro/laravel-desktop-notifier",
         "october/october",
-        "orangehill/iseed",
+        "orchestra/canvas",
         "orchestra/testbench",
         "orchestra/testbench-core",
         "orchestra/workbench",
@@ -83,11 +95,13 @@
         "reliese/laravel",
         "roots/acorn",
         "ryangjchandler/blade-capture-directive",
+        "shalvah/upgrader",
         "spatie/ignition",
+        "spatie/laravel-package-tools",
         "spatie/php-structure-discoverer",
+        "stancl/virtualcolumn",
         "statamic/cms",
         "tightenco/duster",
-        "timacdonald/log-fake",
         "wnx/laravel-stats",
         "xethron/migrations-generator"
     ],
@@ -212,7 +226,9 @@
         "pragmarx/google2fa-laravel": {
             "similar": [
                 "laravel-two-factor-rust"
-            ]
+            ],
+            "port": "laravel-google2fa",
+            "status": "community"
         },
         "laragear/two-factor": {
             "similar": [
@@ -227,7 +243,9 @@
         "hisorange/browser-detect": {
             "similar": [
                 "laravel-user-agent-rust"
-            ]
+            ],
+            "port": "laravel-browser-detect",
+            "status": "community"
         },
         "mcamara/laravel-localization": {
             "similar": [
@@ -268,15 +286,17 @@
         },
         "stevebauman/purify": {
             "similar": [
-                "laravel-xss-protection",
-                "laravel-purifier"
-            ]
+                "laravel-xss-protection"
+            ],
+            "port": "laravel-purifier",
+            "status": "community"
         },
         "mews/purifier": {
             "similar": [
-                "laravel-xss-protection",
-                "laravel-purifier"
-            ]
+                "laravel-xss-protection"
+            ],
+            "port": "laravel-purifier",
+            "status": "community"
         },
         "astrotomic/laravel-translatable": {
             "similar": [
@@ -368,29 +388,24 @@
             ]
         },
         "torann/geoip": {
-            "similar": [
-                "laravel-geoip"
-            ]
+            "port": "laravel-geoip",
+            "status": "community"
         },
         "stevebauman/location": {
-            "similar": [
-                "laravel-geoip"
-            ]
+            "port": "laravel-geoip",
+            "status": "community"
         },
         "diglactic/laravel-breadcrumbs": {
-            "similar": [
-                "laravel-breadcrumbs"
-            ]
+            "port": "laravel-breadcrumbs",
+            "status": "community"
         },
         "s-ichikawa/laravel-sendgrid-driver": {
-            "similar": [
-                "laravel-sendgrid"
-            ]
+            "port": "laravel-sendgrid",
+            "status": "community"
         },
         "anhskohbo/no-captcha": {
-            "similar": [
-                "laravel-captcha"
-            ]
+            "port": "laravel-captcha",
+            "status": "community"
         },
         "kalnoy/nestedset": {
             "similar": [
@@ -401,6 +416,81 @@
             "similar": [
                 "laravel-ai"
             ]
+        },
+        "flowframe/laravel-trend": {
+            "port": "laravel-trend",
+            "status": "community"
+        },
+        "kyslik/column-sortable": {
+            "port": "laravel-column-sortable",
+            "status": "community"
+        },
+        "laravolt/avatar": {
+            "port": "laravel-initials-avatar",
+            "status": "community"
+        },
+        "mollie/laravel-mollie": {
+            "port": "laravel-mollie",
+            "status": "community"
+        },
+        "monicahq/laravel-cloudflare": {
+            "port": "laravel-cloudflare",
+            "status": "community"
+        },
+        "nuwave/lighthouse": {
+            "port": "laravel-lighthouse",
+            "status": "community"
+        },
+        "openai-php/laravel": {
+            "port": "laravel-openai",
+            "status": "community"
+        },
+        "orangehill/iseed": {
+            "port": "laravel-seed-generator",
+            "status": "community"
+        },
+        "rennokki/laravel-eloquent-query-cache": {
+            "port": "laravel-query-cache",
+            "status": "community"
+        },
+        "santigarcor/laratrust": {
+            "port": "laravel-laratrust",
+            "status": "community"
+        },
+        "silber/bouncer": {
+            "port": "laravel-bouncer",
+            "status": "community"
+        },
+        "srmklive/paypal": {
+            "port": "laravel-paypal-rest",
+            "status": "community"
+        },
+        "toin0u/geocoder-laravel": {
+            "port": "laravel-geocoder",
+            "status": "community"
+        },
+        "tucker-eric/eloquentfilter": {
+            "port": "laravel-model-filter",
+            "status": "community"
+        },
+        "venturecraft/revisionable": {
+            "port": "laravel-revisionable",
+            "status": "community"
+        },
+        "milon/barcode": {
+            "port": "laravel-barcode",
+            "status": "community"
+        },
+        "kitloong/laravel-migrations-generator": {
+            "port": "laravel-migration-generator",
+            "status": "community"
+        },
+        "laravel-notification-channels/webpush": {
+            "port": "laravel-notification-channels",
+            "status": "community"
+        },
+        "spatie/laravel-flare": {
+            "port": "flareapp-laravel"
         }
     },
     "go": {
@@ -538,34 +628,28 @@
             ]
         },
         "cviebrock/eloquent-sluggable": {
-            "similar": [
-                "github.com/ozkanozcan/ozsuite-go/laravelgo/slug"
-            ]
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/slug",
+            "status": "community"
         },
         "diglactic/laravel-breadcrumbs": {
-            "similar": [
-                "github.com/ozkanozcan/ozsuite-go/laravelgo/breadcrumbs"
-            ]
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/breadcrumbs",
+            "status": "community"
         },
         "vinkla/hashids": {
-            "similar": [
-                "github.com/ozkanozcan/ozsuite-go/laravelgo/hashids"
-            ]
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/hashids",
+            "status": "community"
         },
         "laravel-notification-channels/twilio": {
-            "similar": [
-                "github.com/ozkanozcan/ozsuite-go/laravelgo/twilio"
-            ]
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/twilio",
+            "status": "community"
         },
         "s-ichikawa/laravel-sendgrid-driver": {
-            "similar": [
-                "github.com/ozkanozcan/ozsuite-go/laravelgo/sendgrid"
-            ]
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/sendgrid",
+            "status": "community"
         },
         "anhskohbo/no-captcha": {
-            "similar": [
-                "github.com/ozkanozcan/ozsuite-go/laravelgo/captcha"
-            ]
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/captcha",
+            "status": "community"
         },
         "spatie/laravel-missing-page-redirector": {
             "similar": [
@@ -580,6 +664,121 @@
             "port": "github.com/jakubhomoly/jwtauth",
             "status": "community",
             "note": "A port of tymon/jwt-auth, which this package forks."
+        },
+        "hisorange/browser-detect": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/browserdetect",
+            "status": "community"
+        },
+        "kalnoy/nestedset": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/nestedset",
+            "status": "community"
+        },
+        "kitloong/laravel-migrations-generator": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/migrationgen",
+            "status": "community"
+        },
+        "kyslik/column-sortable": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/columnsortable",
+            "status": "community"
+        },
+        "laravolt/avatar": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/avatar",
+            "status": "community"
+        },
+        "mcamara/laravel-localization": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/localization",
+            "status": "community"
+        },
+        "milon/barcode": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/barcode",
+            "status": "community"
+        },
+        "mollie/laravel-mollie": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/mollie",
+            "status": "community"
+        },
+        "monicahq/laravel-cloudflare": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/cloudflare",
+            "status": "community"
+        },
+        "nuwave/lighthouse": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/lighthouse",
+            "status": "community"
+        },
+        "openai-php/laravel": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/openai",
+            "status": "community"
+        },
+        "orangehill/iseed": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/seedgen",
+            "status": "community"
+        },
+        "propaganistas/laravel-disposable-email": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/disposableemail",
+            "status": "community"
+        },
+        "rap2hpoutre/laravel-log-viewer": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/logviewer",
+            "status": "community"
+        },
+        "rennokki/laravel-eloquent-query-cache": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/querycache",
+            "status": "community"
+        },
+        "santigarcor/laratrust": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/laratrust",
+            "status": "community"
+        },
+        "silber/bouncer": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/bouncer",
+            "status": "community"
+        },
+        "srmklive/paypal": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/paypal",
+            "status": "community"
+        },
+        "timacdonald/log-fake": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/logfake",
+            "status": "community"
+        },
+        "toin0u/geocoder-laravel": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/geocoder",
+            "status": "community"
+        },
+        "tucker-eric/eloquentfilter": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/modelfilter",
+            "status": "community"
+        },
+        "venturecraft/revisionable": {
+            "port": "github.com/ozkanozcan/ozsuite-go/laravelgo/revisionable",
+            "status": "community"
+        },
+        "laravel-notification-channels/webpush": {
+            "port": "github.com/orhan17/laravel-webpush-go",
+            "status": "community"
+        },
+        "laravel/sanctum": {
+            "port": "github.com/orhan17/laravel-sanctum-go",
+            "status": "community"
+        },
+        "prism-php/prism": {
+            "port": "github.com/orhan17/laravel-prism-go",
+            "status": "community"
+        },
+        "laravel/passkeys": {
+            "port": "github.com/WendellAdriel/laravel-go-passkeys",
+            "status": "community"
+        },
+        "intervention/image-laravel": {
+            "port": "github.com/WendellAdriel/laravel-go-image",
+            "status": "community"
+        },
+        "intervention/image": {
+            "port": "github.com/WendellAdriel/laravel-go-image",
+            "status": "community"
+        },
+        "spatie/laravel-flare": {
+            "port": "github.com/spatie/flare-client-go"
         }
     }
 }
