@@ -427,3 +427,27 @@ it('a go lookup module counts for the same author', function () use ($noMappings
 
     expect($rows[0]['status'])->toBe('ported');
 });
+
+it('a pinned port only counts when its item exists', function () {
+    $rows = (new Matcher)->match(
+        [package('mollie/laravel-mollie'), package('silber/bouncer'), package('laravel/horizon')],
+        [crate('laravel-mollie', 'https://github.com/ozkanozcan/laravel-mollie-rust'), crate('laravel-roles', 'https://github.com/someone/laravel-roles')],
+        ['exclude' => [], 'packages' => [
+            'mollie/laravel-mollie' => ['port' => 'laravel-mollie', 'status' => 'community'],
+            'silber/bouncer' => ['port' => 'laravel-bouncer-typo', 'status' => 'community', 'similar' => ['laravel-roles']],
+            'laravel/horizon' => ['port' => 'missing-crate'],
+        ]],
+    );
+
+    expect($rows[0])->toMatchArray(['status' => 'community'])
+        ->and($rows[0]['item']['name'])->toBe('laravel-mollie')
+        ->and($rows[1]['status'])->toBe('alternative')
+        ->and($rows[1]['item'])->toBeNull()
+        ->and($rows[2]['status'])->toBe('not-yet');
+});
+
+it('a built in mapping needs no item', function () {
+    $rows = (new Matcher)->match([package('laravel/pail')], [], ['exclude' => [], 'packages' => ['laravel/pail' => ['status' => 'built-in', 'docs' => 'logging']]]);
+
+    expect($rows[0]['status'])->toBe('built-in');
+});

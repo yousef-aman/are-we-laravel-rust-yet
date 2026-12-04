@@ -85,7 +85,10 @@ final class Matcher
 
         $similar = array_values(array_filter(array_map(fn (string $name) => $byName[$name] ?? null, $mapping['similar'] ?? [])));
 
-        $status = $mapping['status'] ?? match (true) {
+        // a pinned port whose item is missing (a typo, a failed lookup) must not count as covered
+        $pin = in_array($mapping['status'] ?? null, ['ported', 'community'], true) && $item === null ? null : $mapping['status'] ?? null;
+
+        $status = $pin ?? match (true) {
             $item === null => $similar ? 'alternative' : 'not-yet',
             $this->notReady($item) => 'announced',
             $community !== null => 'community',
