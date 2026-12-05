@@ -246,6 +246,31 @@ it('community port by readable name', function () use ($noMappings) {
     expect($rows[0]['status'])->toBe('community');
 });
 
+it('ported from counts like port of', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('calebporzio/sushi', 'https://github.com/calebporzio/sushi'), package('laravel/sanctum', 'https://github.com/laravel/sanctum')],
+        [
+            crate('laravel-sushi-rs', 'https://github.com/jfatr/laravel-sushi-rs', '0.1.0', 'Models whose rows come from an array, for laravel-rust; ported from calebporzio/sushi'),
+            crate('rust-tokens', 'https://github.com/someone/rust-tokens', '0.1.0', 'API tokens for Laravel Rust, ported from Laravel Sanctum.'),
+        ],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('community')
+        ->and($rows[0]['item']['name'])->toBe('laravel-sushi-rs')
+        ->and($rows[1]['status'])->toBe('community');
+});
+
+it('not ported from never matches', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('calebporzio/sushi', 'https://github.com/calebporzio/sushi')],
+        [crate('array-models', 'https://github.com/someone/array-models', '0.1.0', 'Array backed models. Not ported from calebporzio/sushi, written from scratch.')],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('not-yet');
+});
+
 it('a port of another package does not match', function () use ($noMappings) {
     $rows = (new Matcher)->match(
         [package('laravel/passport', 'https://github.com/laravel/passport'), package('spatie/laravel-health', 'https://github.com/spatie/laravel-health')],

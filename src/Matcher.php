@@ -142,10 +142,10 @@ final class Matcher
     private function portOf(array $item, array $package): bool
     {
         $name = strtolower($package['name']);
-        $text = preg_replace("~\\b(?:not|isn(?:'|’)t|is not)\\s+(?:an?\\s+)?(?:direct\\s+|full\\s+)?port of~", 'negated', strtolower($item['description']));
+        $text = preg_replace("~\\b(?:not|isn(?:'|’)t|is not)\\s+(?:an?\\s+)?(?:direct\\s+|full\\s+)?(?:port of|ported from)~", 'negated', strtolower($item['description']));
 
         // "a port of spatie/laravel-data" or "a port of Laravel Excel (maatwebsite/excel)"
-        $composer = '~\bport of (?:the )?(?:[^.()]{0,40}\()?'.preg_quote($name, '~').'(?![\w/-])~';
+        $composer = '~\b(?:port of|ported from) (?:the )?(?:[^.()]{0,40}\()?'.preg_quote($name, '~').'(?![\w/-])~';
 
         if (preg_match($composer, $text) === 1) {
             return true;
@@ -158,7 +158,7 @@ final class Matcher
         // "a port of Laravel Sanctum." but not "a port of Laravel Cashier Paddle."
         $readable = preg_quote(str_replace(['/', '-'], ' ', $name), '~');
 
-        return preg_match('~\bport of (?:the )?'.$readable.'(?=$|[.,;:)!\'’]|\s(?:with|for|in|and)\b)~u', $text) === 1;
+        return preg_match('~\b(?:port of|ported from) (?:the )?'.$readable.'(?=$|[.,;:)!\'’]|\s(?:with|for|in|and)\b)~u', $text) === 1;
     }
 
     private function ownerAndStem(string $url): ?array
