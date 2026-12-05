@@ -88,6 +88,16 @@ final class GoModules
         return $requires && str_contains($module, '.') && $module !== 'go.laravel.com' ? $module : null;
     }
 
+    // "after [Laravel Excel](https://github.com/SpartnerNL/Laravel-Excel)" in the intro names the repo it ports
+    public static function parseReadme(string $markdown): array
+    {
+        $intro = preg_replace(Matcher::NEGATED, 'negated', strtolower(preg_split('~^##\s~m', $markdown, 2)[0]));
+
+        preg_match_all('~\b(?:port of|ported from|after)\s+(?:the\s+)?\[[^\]]+\]\(https?://github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?(?:[/#?][^)\s]*)?\)~', $intro, $m);
+
+        return array_values(array_unique($m[1]));
+    }
+
     private static function module(Http $http, array $repo): ?array
     {
         try {
@@ -102,7 +112,17 @@ final class GoModules
             return null;
         }
 
-        return [...self::item($repo), 'name' => $module];
+        return [...self::item($repo), 'name' => $module, 'claims' => self::claims($http, $repo['full_name'])];
+    }
+
+    // many repos leave the GitHub description empty, so the README is the only place that says what they port
+    private static function claims(Http $http, string $fullName): array
+    {
+        try {
+            return self::parseReadme($http->text("https://raw.githubusercontent.com/{$fullName}/HEAD/README.md"));
+        } catch (RuntimeException $e) {
+            return self::skippable($e) ? [] : throw $e;
+        }
     }
 
     private static function lookup(Http $http, string $fullName): ?array

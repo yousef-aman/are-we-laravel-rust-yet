@@ -248,6 +248,63 @@ function searchRepo(string $fullName): array
     ];
 }
 
+it('go readme parse finds the repos it claims to port', function () {
+    $after = "# Excel for Laravel for Go\n\nExports for [Laravel for Go](https://go.laravel.com), after [Laravel Excel](https://github.com/SpartnerNL/Laravel-Excel) (`maatwebsite/excel`): collections and queries.\n\n## Install\n";
+    $portOf = "# laravel-go-fortify\n\nAn authentication backend.\n\nIt is a port of [`laravel/fortify`](https://github.com/laravel/fortify), written the Go way.\n";
+    $later = "# Admin\n\nAn admin panel for [Laravel for Go](https://go.laravel.com).\n\n## Credits\n\nThe tables are a port of [Filament](https://github.com/filamentphp/filament).\n";
+    $negated = "# Tokens\n\nToken auth. This is not a port of [Laravel Sanctum](https://github.com/laravel/sanctum).\n";
+    $mention = "# Volt\n\nBuilt on [laravel-go-livewire](https://github.com/acme/laravel-go-livewire), works with [Livewire](https://github.com/livewire/livewire).\n";
+
+    expect(GoModules::parseReadme($after))->toBe(['spartnernl/laravel-excel'])
+        ->and(GoModules::parseReadme($portOf))->toBe(['laravel/fortify'])
+        ->and(GoModules::parseReadme('Ported from [Sushi](https://github.com/calebporzio/sushi.git).'))->toBe(['calebporzio/sushi'])
+        ->and(GoModules::parseReadme('A port of [Pulse](https://github.com/laravel/pulse/tree/1.x) for Go.'))->toBe(['laravel/pulse'])
+        ->and(GoModules::parseReadme($later))->toBe([])
+        ->and(GoModules::parseReadme($negated))->toBe([])
+        ->and(GoModules::parseReadme($mention))->toBe([]);
+});
+
+function fakeGitHubWithReadme(string|int $readme): Http
+{
+    return new class($readme) extends Http
+    {
+        public function __construct(private string|int $readme) {}
+
+        public function json(string $url): array
+        {
+            return ['items' => [searchRepo('acme/laravel-go-excel')]];
+        }
+
+        public function text(string $url): string
+        {
+            if (str_ends_with($url, '/go.mod')) {
+                return "module github.com/acme/laravel-go-excel\n\nrequire go.laravel.com v0.1.0\n";
+            }
+
+            return is_int($this->readme) ? throw new RuntimeException('failed', $this->readme) : $this->readme;
+        }
+    };
+}
+
+it('go modules search reads port claims from the readme', function () {
+    $modules = GoModules::search(fakeGitHubWithReadme("# Excel\n\nExports, after [Laravel Excel](https://github.com/SpartnerNL/Laravel-Excel).\n"));
+
+    expect($modules)->toHaveCount(1)
+        ->and($modules[0]['description'])->toBe('')
+        ->and($modules[0]['claims'])->toBe(['spartnernl/laravel-excel']);
+});
+
+it('a missing readme leaves the module without claims', function () {
+    $modules = GoModules::search(fakeGitHubWithReadme(404));
+
+    expect($modules)->toHaveCount(1)
+        ->and($modules[0]['claims'])->toBe([]);
+});
+
+it('a readme server error stops the search', function () {
+    GoModules::search(fakeGitHubWithReadme(503));
+})->throws(RuntimeException::class);
+
 it('a repo that copies another module path is skipped', function () {
     $goMod = "module github.com/tighten/ziggy-go\n\nrequire go.laravel.com v0.1.0\n";
     $http = fakeGitHub(

@@ -4,6 +4,8 @@ namespace App;
 
 final class Matcher
 {
+    public const NEGATED = "~\\b(?:not|isn(?:'|’)t|is not)\\s+(?:an?\\s+)?(?:direct\\s+|full\\s+)?(?:port of|ported from)~";
+
     public function match(array $packages, array $items, array $mappings): array
     {
         $byName = array_column($items, null, 'name');
@@ -134,7 +136,8 @@ final class Matcher
     private function community(array $package, array $items): ?array
     {
         $found = array_values(array_filter($items, fn (array $item) => $this->portOf($item, $package)));
-        usort($found, fn (array $a, array $b) => $b['downloads'] <=> $a['downloads']);
+        // Go modules have no download counts, so the first one published wins a tie
+        usort($found, fn (array $a, array $b) => [$b['downloads'], $a['created_at']] <=> [$a['downloads'], $b['created_at']]);
 
         return $found[0] ?? null;
     }
@@ -142,7 +145,14 @@ final class Matcher
     private function portOf(array $item, array $package): bool
     {
         $name = strtolower($package['name']);
-        $text = preg_replace("~\\b(?:not|isn(?:'|’)t|is not)\\s+(?:an?\\s+)?(?:direct\\s+|full\\s+)?(?:port of|ported from)~", 'negated', strtolower($item['description']));
+
+        // a README intro that links the package's own repo as what it ports
+        if (preg_match('~github\.com/([^/]+/[^/#?]+)~i', $package['repository'], $m)
+            && in_array(strtolower(preg_replace('~\.git$~', '', $m[1])), $item['claims'] ?? [], true)) {
+            return true;
+        }
+
+        $text = preg_replace(self::NEGATED, 'negated', strtolower($item['description']));
 
         // "a port of spatie/laravel-data" or "a port of Laravel Excel (maatwebsite/excel)"
         $composer = '~\b(?:port of|ported from) (?:the )?(?:[^.()]{0,40}\()?'.preg_quote($name, '~').'(?![\w/-])~';

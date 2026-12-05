@@ -271,6 +271,18 @@ it('not ported from never matches', function () use ($noMappings) {
     expect($rows[0]['status'])->toBe('not-yet');
 });
 
+it('a readme claim counts as a community port', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('maatwebsite/excel', 'https://github.com/SpartnerNL/Laravel-Excel.git'), package('laravel/telescope', 'https://github.com/laravel/telescope')],
+        [[...crate('github.com/acme/laravel-go-excel', 'https://github.com/acme/laravel-go-excel'), 'claims' => ['spartnernl/laravel-excel']]],
+        $noMappings,
+    );
+
+    expect($rows[0]['status'])->toBe('community')
+        ->and($rows[0]['item']['name'])->toBe('github.com/acme/laravel-go-excel')
+        ->and($rows[1]['status'])->toBe('not-yet');
+});
+
 it('a port of another package does not match', function () use ($noMappings) {
     $rows = (new Matcher)->match(
         [package('laravel/passport', 'https://github.com/laravel/passport'), package('spatie/laravel-health', 'https://github.com/spatie/laravel-health')],
@@ -377,6 +389,19 @@ it('similar items make an alternative', function () {
     expect($rows[0]['status'])->toBe('alternative')
         ->and($rows[0]['similar'][0]['name'])->toBe('laravel-mongodb')
         ->and($rows[1]['status'])->toBe('not-yet');
+});
+
+it('the older community port wins a tie', function () use ($noMappings) {
+    $rows = (new Matcher)->match(
+        [package('laravel/mcp', 'https://github.com/laravel/mcp')],
+        [
+            crate('github.com/late/laravel-go-mcp', 'https://github.com/late/laravel-go-mcp', '', 'A port of laravel/mcp.', '2026-12-04T22:00:00Z'),
+            crate('github.com/early/laravel-go-mcp', 'https://github.com/early/laravel-go-mcp', '', 'A port of laravel/mcp.', '2026-12-03T13:00:00Z'),
+        ],
+        $noMappings,
+    );
+
+    expect($rows[0]['item']['name'])->toBe('github.com/early/laravel-go-mcp');
 });
 
 it('lookup crates never become community ports', function () use ($noMappings) {

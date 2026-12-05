@@ -14,7 +14,7 @@ It rebuilds every 6 hours. The headline counts Laravel packages only; general PH
 ## Statuses
 
 - **Ported**: by the package's own author, or the service's official SDK.
-- **Community**: someone else ported it. Found automatically when its description says "port of" or "ported from" the package, or set by hand in mappings.json after its README names the package it ports (for example "Laravel Rust counterpart of `mollie/laravel-mollie`").
+- **Community**: someone else ported it. Found automatically when its description says "port of" or "ported from" the package, or when a Go module's README intro says so with a link to the package's repository (for example "after [Laravel Excel](https://github.com/SpartnerNL/Laravel-Excel)"). Otherwise set by hand in mappings.json after its README names the package it ports (for example "Laravel Rust counterpart of `mollie/laravel-mollie`").
 - **Built in**: the framework has it out of the box, with a link to the docs.
 - **Announced**: a version exists but isn't ready yet.
 - **Alternative**: a different Laravel Rust or Go package that does the same job. Not counted in the headline.
