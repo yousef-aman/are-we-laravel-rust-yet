@@ -112,7 +112,8 @@
             "port": "filament-rust"
         },
         "livewire/livewire": {
-            "note": "No Rust version. Laravel Rust apps use Inertia for the frontend."
+            "port": "livewire-rust",
+            "status": "community"
         },
         "inertiajs/inertia-laravel": {
             "status": "built-in",
@@ -551,7 +552,8 @@
             "note": "Login, password resets and email verification. No two-factor in the docs yet."
         },
         "livewire/livewire": {
-            "note": "No Go version. Laravel Go apps use Inertia for the frontend."
+            "port": "github.com/reusserdesign/laravel-go-livewire",
+            "status": "community"
         },
         "filament/filament": {
             "note": "No Go version announced."
@@ -779,6 +781,62 @@
         },
         "spatie/laravel-flare": {
             "port": "github.com/spatie/flare-client-go"
+        },
+        "maatwebsite/excel": {
+            "port": "github.com/reusserdesign/laravel-go-excel",
+            "status": "community"
+        },
+        "barryvdh/laravel-dompdf": {
+            "port": "github.com/reusserdesign/laravel-go-dompdf",
+            "status": "community"
+        },
+        "laravel/passport": {
+            "port": "github.com/reusserdesign/laravel-go-passport",
+            "status": "community"
+        },
+        "laravel/telescope": {
+            "port": "github.com/reusserdesign/laravel-go-telescope",
+            "status": "community"
+        },
+        "darkaonline/l5-swagger": {
+            "port": "github.com/reusserdesign/laravel-go-swagger",
+            "status": "community"
+        },
+        "laravel/cashier": {
+            "port": "github.com/reusserdesign/laravel-go-cashier",
+            "status": "community"
+        },
+        "laravel/pulse": {
+            "port": "github.com/reusserdesign/laravel-go-pulse",
+            "status": "community"
+        },
+        "laravel/nightwatch": {
+            "port": "github.com/reusserdesign/laravel-go-nightwatch",
+            "status": "community"
+        },
+        "torann/geoip": {
+            "port": "github.com/reusserdesign/laravel-go-geoip",
+            "status": "community"
+        },
+        "spatie/laravel-google-cloud-storage": {
+            "port": "github.com/reusserdesign/laravel-go-google-cloud-storage",
+            "status": "community"
+        },
+        "spatie/laravel-typescript-transformer": {
+            "port": "github.com/reusserdesign/laravel-go-typescript-transformer",
+            "status": "community"
+        },
+        "spatie/laravel-settings": {
+            "port": "github.com/reusserdesign/laravel-go-settings",
+            "status": "community"
+        },
+        "mongodb/laravel-mongodb": {
+            "port": "github.com/reusserdesign/laravel-go-mongodb",
+            "status": "community"
+        },
+        "livewire/volt": {
+            "port": "github.com/reusserdesign/laravel-go-volt",
+            "status": "community"
         }
     }
 }
