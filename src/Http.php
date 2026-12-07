@@ -8,7 +8,7 @@ class Http
 {
     private const USER_AGENT = 'are-we-laravel-rust-yet (https://github.com/yousef-aman/are-we-laravel-rust-yet)';
 
-    public function __construct(private ?string $token = null) {}
+    public function __construct(private ?string $token = null, private array $delays = [2, 10]) {}
 
     public function json(string $url): array
     {
@@ -23,22 +23,12 @@ class Http
 
     public function text(string $url): string
     {
-        for ($attempt = 1; ; $attempt++) {
-            $curl = curl_init($url);
-            curl_setopt_array($curl, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_TIMEOUT => 20,
-                CURLOPT_USERAGENT => self::USER_AGENT,
-                CURLOPT_HTTPHEADER => self::headers($url, $this->token),
-            ]);
+        for ($attempt = 0; ; $attempt++) {
+            [$body, $status, $error] = $this->request($url);
 
-            $body = curl_exec($curl);
-            $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-            $error = curl_error($curl);
-
-            if (($status === 429 || $status >= 500) && $attempt === 1) {
-                sleep(2);
+            // a dropped connection, a rate limit or a server error usually clears up a few seconds later
+            if (($body === false || $status === 429 || $status >= 500) && $attempt < count($this->delays)) {
+                sleep($this->delays[$attempt]);
 
                 continue;
             }
@@ -49,6 +39,20 @@ class Http
 
             return $body;
         }
+    }
+
+    protected function request(string $url): array
+    {
+        $curl = curl_init($url);
+        curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_USERAGENT => self::USER_AGENT,
+            CURLOPT_HTTPHEADER => self::headers($url, $this->token),
+        ]);
+
+        return [curl_exec($curl), curl_getinfo($curl, CURLINFO_RESPONSE_CODE), curl_error($curl)];
     }
 
     public static function headers(string $url, ?string $token): array

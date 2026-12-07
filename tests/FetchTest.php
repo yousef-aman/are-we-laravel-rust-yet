@@ -216,6 +216,52 @@ it('github token goes only to the github api', function () {
         ->and(Http::headers('https://api.github.com/repos/a/b', null))->not->toContain('Authorization: Bearer ');
 });
 
+function flakyHttp(array $responses): Http
+{
+    return new class($responses) extends Http
+    {
+        public int $calls = 0;
+
+        public function __construct(private array $responses)
+        {
+            parent::__construct(null, [0, 0]);
+        }
+
+        protected function request(string $url): array
+        {
+            return $this->responses[$this->calls++];
+        }
+    };
+}
+
+it('a dropped connection is retried', function () {
+    $http = flakyHttp([[false, 0, 'Could not connect to server'], ['{"ok":true}', 200, '']]);
+
+    expect($http->json('https://example.invalid/packages/a/b.json'))->toBe(['ok' => true])
+        ->and($http->calls)->toBe(2);
+});
+
+it('a download cut off halfway is retried', function () {
+    $http = flakyHttp([[false, 200, 'Operation timed out after 20000 milliseconds with 210583 bytes received'], ['{"ok":true}', 200, '']]);
+
+    expect($http->json('https://example.invalid/search'))->toBe(['ok' => true])
+        ->and($http->calls)->toBe(2);
+});
+
+it('a request that keeps failing stops after three tries', function () {
+    $http = flakyHttp(array_fill(0, 3, [false, 0, 'Could not connect to server']));
+
+    expect(fn () => $http->text('https://example.invalid/packages/a/b.json'))->toThrow(RuntimeException::class, 'Could not connect to server')
+        ->and($http->calls)->toBe(3);
+});
+
+it('a not found answer is not retried', function () {
+    $http = flakyHttp([['', 404, '']]);
+
+    expect(fn () => $http->text('https://example.invalid/packages/a/b.json'))->toThrow(RuntimeException::class, 'HTTP 404')
+        ->and($http->calls)->toBe(1);
+});
+
 function fakeGitHub(array $search, array $goMods): Http
 {
     return new class($search, $goMods) extends Http
@@ -304,6 +350,40 @@ it('a missing readme leaves the module without claims', function () {
 it('a readme server error stops the search', function () {
     GoModules::search(fakeGitHubWithReadme(503));
 })->throws(RuntimeException::class);
+
+it('a search past 1,000 results is split by push time', function () {
+    $http = new class extends Http
+    {
+        public array $ranges = [];
+
+        public function json(string $url): array
+        {
+            preg_match('~pushed:([^&+]+)~', $url, $m);
+            $this->ranges[] = $m[1];
+            $n = count($this->ranges);
+
+            return ['total_count' => $n === 1 ? 1500 : 1, 'items' => [searchRepo("acme/repo-{$n}")]];
+        }
+
+        public function text(string $url): string
+        {
+            return preg_match('~/(acme/repo-\d+)/HEAD/go\.mod$~', $url, $m)
+                ? "module github.com/{$m[1]}\n\nrequire go.laravel.com v0.1.0\n"
+                : throw new RuntimeException('not found', 404);
+        }
+    };
+
+    $modules = GoModules::search($http);
+    [$whole, $left, $right] = $http->ranges;
+    [$leftFrom, $leftTo] = explode('..', $left);
+    [$rightFrom, $rightTo] = explode('..', $right);
+
+    expect(array_column($modules, 'name'))->toBe(['github.com/acme/repo-2', 'github.com/acme/repo-3'])
+        ->and($whole)->toBe('2026-11-10T00:00:00Z..*')
+        ->and($leftFrom)->toBe('2026-11-10T00:00:00Z')
+        ->and(strtotime($rightFrom) - strtotime($leftTo))->toBe(1)
+        ->and($rightTo)->toBe('*');
+});
 
 it('a repo that copies another module path is skipped', function () {
     $goMod = "module github.com/tighten/ziggy-go\n\nrequire go.laravel.com v0.1.0\n";
