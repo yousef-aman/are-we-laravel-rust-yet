@@ -6,33 +6,54 @@ use RuntimeException;
 
 final class GoModules
 {
-    private const SEARCH = 'https://api.github.com/search/repositories?q=laravel+go+in:name,description,readme+language:Go+pushed:>2026-11-09&sort=updated&per_page=100';
+    private const SEARCH = 'https://api.github.com/search/repositories?q=laravel+go+in:name,description,readme+language:Go+pushed:%s&sort=updated&per_page=100&page=%d';
+
+    private const SINCE = '2026-11-10T00:00:00Z';
 
     public static function search(Http $http): array
     {
         $modules = [];
 
-        for ($page = 1; $page <= 10; $page++) {
-            $json = $http->json(self::SEARCH."&page={$page}");
-
-            if (($json['incomplete_results'] ?? false) || ! isset($json['items'])) {
-                throw new RuntimeException('GitHub search returned incomplete results');
-            }
-
-            $repos = $json['items'];
-
-            foreach ($repos as $repo) {
-                if ($module = self::module($http, $repo)) {
-                    $modules[$module['name']] ??= $module;
-                }
-            }
-
-            if (count($repos) < 100) {
-                break;
+        foreach (self::repos($http, strtotime(self::SINCE), null) as $repo) {
+            if ($module = self::module($http, $repo)) {
+                $modules[$module['name']] ??= $module;
             }
         }
 
         return array_values($modules);
+    }
+
+    // search stops at 1,000 results, so a busy stretch of push times is split in half until each half fits
+    private static function repos(Http $http, int $from, ?int $to): array
+    {
+        $first = self::page($http, $from, $to, 1);
+        $end = $to ?? time();
+
+        if (($first['total_count'] ?? 0) > 1000 && $from < $end) {
+            $middle = intdiv($from + $end, 2);
+
+            return [...self::repos($http, $from, $middle), ...self::repos($http, $middle + 1, $to)];
+        }
+
+        $repos = $first['items'];
+
+        for ($page = 2; $page <= 10 && count($repos) === ($page - 1) * 100; $page++) {
+            $repos = [...$repos, ...self::page($http, $from, $to, $page)['items']];
+        }
+
+        return $repos;
+    }
+
+    private static function page(Http $http, int $from, ?int $to, int $page): array
+    {
+        $range = gmdate('Y-m-d\TH:i:s\Z', $from).'..'.($to === null ? '*' : gmdate('Y-m-d\TH:i:s\Z', $to));
+        $json = $http->json(sprintf(self::SEARCH, $range, $page));
+
+        if (($json['incomplete_results'] ?? false) || ! isset($json['items'])) {
+            throw new RuntimeException('GitHub search returned incomplete results');
+        }
+
+        return $json;
     }
 
     // Spatie ships general Go ports (spatie/ray-go) that never require go.laravel.com, so search can't find them
